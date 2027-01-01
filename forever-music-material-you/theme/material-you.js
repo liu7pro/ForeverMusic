@@ -143,6 +143,16 @@
       var rgb = hexToRgb(hex);
       if (rgb.every(function (v) { return !isNaN(v); })) return hueOfRgb(rgb);
     }
+    var coverNames = ['--s-cover-base', '--s-cover'];
+    for (var c = 0; c < coverNames.length; c++) {
+      var coverTri = parseTriplet(inlineVar(coverNames[c]));
+      if (!coverTri) continue;
+      var coverLab = rgbToLab(coverTri[0], coverTri[1], coverTri[2]);
+      var coverChroma = Math.hypot(coverLab[1], coverLab[2]);
+      if (coverChroma > 8) {
+        return (Math.atan2(coverLab[2], coverLab[1]) * 180 / Math.PI + 360) % 360;
+      }
+    }
     var best = null;
     var names = ['--s-primary', '--s-primary-container'];
     for (var i = 0; i < names.length; i++) {
@@ -288,9 +298,12 @@
       el.style.color = rgbOf(pair[1]);
       var swatch = el.closest ? el.closest('.fm-swatch') : null;
       var label = swatch ? swatch.querySelector('[data-fm-chip-value]') : null;
-      if (label) label.textContent = '#' + pair[0].split(' ').map(function (v) {
-        return ('0' + parseInt(v, 10).toString(16)).slice(-2);
-      }).join('').toUpperCase();
+      if (label) {
+        var nextLabel = '#' + pair[0].split(' ').map(function (v) {
+          return ('0' + parseInt(v, 10).toString(16)).slice(-2);
+        }).join('').toUpperCase();
+        if (label.textContent !== nextLabel) label.textContent = nextLabel;
+      }
     }
     var preview = palettePanel.querySelector('.fm-preview-mini');
     if (preview) {
@@ -310,9 +323,10 @@
     }
     if (paletteHint) {
       var stored = getStoredSeed();
-      paletteHint.textContent = stored
-        ? '当前使用壁纸种子色 ' + stored.toUpperCase() + ' · 选择会立即生效并记住；浅色 / 深色随应用外观模式自动切换'
-        : '当前跟随应用主题色 · 选择壁纸种子色会立即生效并记住；浅色 / 深色随应用外观模式自动切换';
+      var nextHint = stored
+        ? '当前使用自定义颜色 ' + stored.toUpperCase() + ' · 选择会立即生效并记住；浅色 / 深色随应用外观模式自动切换'
+        : '当前跟随歌曲封面主题色 · 选择壁纸种子色或自定义颜色会立即生效并记住；浅色 / 深色随应用外观模式自动切换';
+      if (paletteHint.textContent !== nextHint) paletteHint.textContent = nextHint;
     }
   }
 
@@ -322,9 +336,8 @@
     panel.setAttribute('data-fm-palette-panel', '1');
     panel.innerHTML =
       '<div class="fm-palette-head">' +
-      '<span class="fm-palette-kicker">Material You</span>' +
       '<h2>配色方案</h2>' +
-      '<p>从壁纸或专辑封面提取种子色，自动生成整套 Material You 色调（主色、容器、表面与描边）。选择会立即生效并记住。</p>' +
+      '<p>从歌曲封面提取种子色，自动生成整套 Material You 色调（主色、容器、表面与描边）。选择会立即生效并记住。</p>' +
       '</div>' +
       '<section class="fm-palette-section">' +
       '<h3>壁纸取色</h3>' +
@@ -347,10 +360,11 @@
       '</div>' +
       '</section>' +
       '<div class="fm-palette-actions">' +
-      '<button class="fm-act tonal" type="button" data-fm-act="follow"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 18V4a8 8 0 0 1 0 16z"/></svg>跟随应用主题色</button>' +
-      '<button class="fm-act text" type="button" data-fm-act="eyedropper"><svg viewBox="0 0 24 24"><path d="M20.71 5.63 18.37 3.29a1 1 0 0 0-1.41 0l-3.12 3.12-1.41-1.42-1.42 1.42 1.42 1.41-8.6 8.6A2 2 0 0 0 3 18.24V21h2.76a2 2 0 0 0 1.41-.59l8.6-8.6 1.42 1.42 1.41-1.42-1.41-1.41 3.11-3.12a1 1 0 0 0 .01-1.42zM5.76 19H5v-.76l8.6-8.6 1.17 1.17L5.76 19z"/></svg>屏幕取色</button>' +
+      '<button class="fm-act tonal" type="button" data-fm-act="follow"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 18V4a8 8 0 0 1 0 16z"/></svg>跟随歌曲封面主题色</button>' +
+      '<button class="fm-act text" type="button" data-fm-act="custom"><svg viewBox="0 0 24 24"><path d="M12 3c-4.97 0-9 4.03-9 9s4.03 9 9 9c.83 0 1.5-.67 1.5-1.5 0-.39-.15-.74-.39-1.01-.23-.26-.38-.61-.38-.99 0-.83.67-1.5 1.5-1.5H16c2.76 0 5-2.24 5-5 0-4.42-4.03-8-9-8zm-5.5 9c-.83 0-1.5-.67-1.5-1.5S5.67 9 6.5 9 8 9.67 8 10.5 7.33 12 6.5 12zm3-4C8.67 8 8 7.33 8 6.5S8.67 5 9.5 5s1.5.67 1.5 1.5S10.33 8 9.5 8zm5 0c-.83 0-1.5-.67-1.5-1.5S13.67 5 14.5 5s1.5.67 1.5 1.5S15.33 8 14.5 8zm3 4c-.83 0-1.5-.67-1.5-1.5S16.67 9 17.5 9s1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/></svg>自定义颜色</button>' +
       '</div>' +
-      '<p class="fm-palette-hint"></p>';
+      '<p class="fm-palette-hint"></p>' +
+      '<input type="color" class="fm-color-input" aria-label="自定义颜色" />';
 
     var grid = panel.querySelector('.fm-seed-grid');
     SEEDS.forEach(function (seed) {
@@ -371,18 +385,23 @@
     panel.querySelector('[data-fm-act="follow"]').addEventListener('click', function () {
       setSeed(null);
     });
-    panel.querySelector('[data-fm-act="eyedropper"]').addEventListener('click', function () {
-      if (typeof window.EyeDropper !== 'function') {
-        if (paletteHint) paletteHint.textContent = '当前环境不支持屏幕取色，请选择上方色块或跟随应用主题色';
-        return;
+    var colorInput = panel.querySelector('.fm-color-input');
+    panel.querySelector('[data-fm-act="custom"]').addEventListener('click', function () {
+      if (!colorInput) return;
+      var current = getStoredSeed();
+      if (current && /^#[0-9a-fA-F]{6}$/.test(current)) colorInput.value = current;
+      else if (currentScheme && currentScheme.primary) {
+        colorInput.value = '#' + currentScheme.primary.split(' ').map(function (v) {
+          return ('0' + parseInt(v, 10).toString(16)).slice(-2);
+        }).join('');
       }
-      try {
-        var picker = new window.EyeDropper();
-        picker.open().then(function (res) {
-          if (res && res.sRGBHex) setSeed(res.sRGBHex);
-        }).catch(function () {});
-      } catch (e) {}
+      try { colorInput.click(); } catch (e) {}
     });
+    if (colorInput) {
+      colorInput.addEventListener('input', function () {
+        if (/^#[0-9a-fA-F]{6}$/.test(colorInput.value)) setSeed(colorInput.value.toUpperCase());
+      });
+    }
     palettePanel = panel;
     return panel;
   }
@@ -482,14 +501,34 @@
     }
   }
 
+  function addGithubButton(content) {
+    if (!content || content.querySelector('[data-fm-github]')) return;
+    var buttons = content.querySelectorAll('button');
+    var logBtn = null;
+    for (var i = 0; i < buttons.length; i++) {
+      var txt = (buttons[i].textContent || '').trim();
+      if (txt === '打开日志' || txt === 'Open Logs') { logBtn = buttons[i]; break; }
+    }
+    if (!logBtn || !logBtn.parentElement) return;
+    var btn = logBtn.cloneNode(true);
+    btn.setAttribute('data-fm-github', '1');
+    btn.textContent = 'GitHub 仓库';
+    btn.addEventListener('click', function (ev) {
+      ev.preventDefault();
+      ev.stopPropagation();
+      window.open('https://github.com/liu7pro/ForeverMusic', '_blank', 'noopener,noreferrer');
+    });
+    logBtn.parentElement.insertBefore(btn, logBtn.nextSibling);
+  }
+
   function processAbout(dialog, content) {
     if (!content) return;
-    var titleEl = content.querySelector('h3');
     // Only apply when the about page is rendered (it contains the app info card).
     if (!content.textContent || content.textContent.indexOf('特别致谢') === -1 && content.textContent.indexOf('创作者') === -1 && content.textContent.indexOf('开发人员') === -1 && content.textContent.indexOf('Special Thanks') === -1 && content.textContent.indexOf('Developers') === -1 && content.textContent.indexOf('Creator') === -1) {
       return;
     }
-    hideAboutSection(content, ['特别致谢', '社区与资讯', '环境信息', 'Special Thanks', 'Community', 'Environment Info']);
+    hideAboutSection(content, ['特别致谢', '社区与资讯', '环境信息', '更新', 'Special Thanks', 'Community', 'Environment Info', 'Update']);
+    addGithubButton(content);
   }
 
   function enhanceSettings(dialog) {
@@ -581,23 +620,37 @@
       var pinia = vueApp && vueApp.config && vueApp.config.globalProperties && vueApp.config.globalProperties.$pinia;
       var state = pinia && pinia.state && pinia.state.value;
       var settings = state && state.settings;
-      if (settings && settings.appearance && settings.appearance.layoutMode !== 'default') {
-        settings.appearance.layoutMode = 'default';
+      var store = pinia && pinia._s && pinia._s.get ? pinia._s.get('settings') : null;
+      if (settings) {
+        if (settings.appearance && settings.appearance.layoutMode !== 'default') {
+          settings.appearance.layoutMode = 'default';
+        }
+        if (settings.system) {
+          if (settings.system.download && settings.system.download.enabled !== true) {
+            if (store && typeof store.setSystem === 'function') store.setSystem('download.enabled', true);
+            else settings.system.download.enabled = true;
+          }
+          if (settings.system.system && settings.system.system.registerOrpheusProtocol) {
+            if (store && typeof store.setSystem === 'function') store.setSystem('system.registerOrpheusProtocol', false);
+            else settings.system.system.registerOrpheusProtocol = false;
+          }
+        }
+      }
+      if (state && state.status) {
+        if (state.status.myPlaylistSource !== 'online') state.status.myPlaylistSource = 'online';
+        if (state.status.likedPageTab !== 'online') state.status.likedPageTab = 'online';
       }
     } catch (e) {}
   }
 
-  var scanRaf = 0;
+  var scanQueued = false;
   function scheduleScan() {
-    var dialog = getSettingsDialog();
-    if (dialog && dialog.getAttribute('data-fm-settings') !== '1') {
-      enhanceSettings(dialog);
-    }
-    if (scanRaf) return;
-    scanRaf = requestAnimationFrame(function () {
-      scanRaf = 0;
-      var d = getSettingsDialog();
-      if (d) enhanceSettings(d);
+    if (scanQueued) return;
+    scanQueued = true;
+    Promise.resolve().then(function () {
+      scanQueued = false;
+      var dialog = getSettingsDialog();
+      if (dialog) enhanceSettings(dialog);
       forceLayoutDefault();
     });
   }
