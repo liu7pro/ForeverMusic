@@ -586,12 +586,6 @@
   }
 }
 
-@media (max-width: 1080px) {
-  .dock-volume {
-    display: none;
-  }
-}
-
 @media (max-width: 900px) {
   .player-dock {
     grid-template-columns: minmax(0, 1fr) auto;
@@ -675,4 +669,49 @@
     bottom: 10px;
     height: 76px;
   }
+}
+
+/* 自绘标题栏返回按钮（应用内页面 / 沉浸式歌词页） */
+.titlebar-back {
+  flex-shrink: 0;
+  width: 36px;
+  height: 40px;
+  margin-left: 4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  color: var(--on-surface-variant);
+  -webkit-app-region: no-drag;
+  transition:
+    background var(--dur-fast) var(--ease-standard),
+    color var(--dur-fast) var(--ease-standard),
+    transform var(--dur-fast) var(--ease-spring);
+}
+
+.titlebar-back:hover {
+  background: var(--surface-container-high);
+  color: var(--on-surface);
+}
+
+.titlebar-back:active {
+  transform: scale(0.92);
+}
+
+.titlebar-back:focus-visible {
+  outline-offset: -3px;
+  border-radius: 6px;
+}
+
+.titlebar--dark .titlebar-back {
+  color: rgba(247, 242, 231, 0.72);
+}
+
+.titlebar--dark .titlebar-back:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+}
+
+.titlebar--dark .titlebar-back:focus-visible {
+  outline-color: #f2c56b;
 }

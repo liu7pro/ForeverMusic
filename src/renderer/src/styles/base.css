@@ -350,3 +350,14 @@ kbd {
     scroll-behavior: auto !important;
   }
 }
+
+/* 设置 → 外观：减少动效（与系统偏好叠加生效） */
+[data-reduce-motion='true'],
+[data-reduce-motion='true'] *,
+[data-reduce-motion='true'] *::before,
+[data-reduce-motion='true'] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}

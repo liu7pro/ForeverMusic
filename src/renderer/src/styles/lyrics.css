@@ -263,6 +263,31 @@
   line-height: 1.42;
 }
 
+/* 设置 → 歌词显示：字号档位 */
+.lyrics-panel[data-lyric-size='sm'] .lyrics-stage--full .lyric-main {
+  font-size: clamp(20px, 1.95vw, 29px);
+}
+
+.lyrics-panel[data-lyric-size='lg'] .lyrics-stage--full .lyric-main {
+  font-size: clamp(29px, 2.8vw, 42px);
+}
+
+.lyrics-panel[data-lyric-size='sm'] .lyrics-stage--preview .lyric-main {
+  font-size: clamp(16px, 1.4vw, 21px);
+}
+
+.lyrics-panel[data-lyric-size='lg'] .lyrics-stage--preview .lyric-main {
+  font-size: clamp(22px, 1.9vw, 29px);
+}
+
+.lyrics-panel[data-lyric-size='sm'] .lyric-translation {
+  font-size: clamp(12px, 1vw, 15px);
+}
+
+.lyrics-panel[data-lyric-size='lg'] .lyric-translation {
+  font-size: clamp(15px, 1.25vw, 19px);
+}
+
 .lyric-line.is-active .lyric-main {
   color: var(--lyrics-bright);
 }
@@ -789,4 +814,57 @@
   .lyrics-mask--bottom {
     height: 92px;
   }
+}
+
+/* 歌词缓存命中标记（与现有徽章同尺寸，低饱和青绿色） */
+.lyrics-badge--cache {
+  background: rgba(143, 212, 194, 0.14);
+  border-color: rgba(143, 212, 194, 0.3);
+  color: #d5f4ea;
+}
+
+/* 错误态下的逐源诊断：展示每个歌词源的命中 / 失败、尝试次数与累计耗时 */
+.lyrics-source-trace {
+  list-style: none;
+  width: min(100%, 460px);
+  margin: 12px 0 0;
+  padding: 10px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.055);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  text-align: left;
+}
+
+.lyrics-source-trace-item {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  font-size: 11.5px;
+  line-height: 1.5;
+}
+
+.lyrics-source-trace-name {
+  color: rgba(255, 250, 240, 0.72);
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lyrics-source-trace-meta {
+  flex-shrink: 0;
+  color: rgba(255, 250, 240, 0.42);
+  font-variant-numeric: tabular-nums;
+}
+
+.lyrics-source-trace-item.is-hit .lyrics-source-trace-meta {
+  color: #b9ebd9;
+}
+
+.lyrics-source-trace-item.is-fail .lyrics-source-trace-meta {
+  color: #ffc9b8;
 }
