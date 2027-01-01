@@ -70,6 +70,16 @@ export class MockMusicAdapter implements MusicAdapter {
   private readonly songMap = new Map(CATALOG_SONGS.map((song) => [song.id, song]));
   private readonly playlistMap = new Map(CATALOG_PLAYLISTS.map((playlist) => [playlist.id, playlist]));
 
+  /** 是否为内置演示曲目（供真实源不可用时的降级判断） */
+  hasSong(id: string): boolean {
+    return this.songMap.has(id);
+  }
+
+  /** 是否带有内置演示歌词种子 */
+  hasLyricSeed(id: string): boolean {
+    return Boolean(this.songMap.has(id) && LYRIC_SEEDS[id]);
+  }
+
   async getHome(): Promise<HomeData> {
     await wait(140);
     const recommended = ['pl-folk', 'pl-night', 'pl-commute', 'pl-weekend']
@@ -216,8 +226,24 @@ export class MockMusicAdapter implements MusicAdapter {
     };
 
     return [
-      { id: 'mock-new', label: '新版歌词接口', fetch: build('new') },
-      { id: 'mock-legacy', label: '旧版歌词接口', fetch: build('legacy') },
+      {
+        id: 'mock-new',
+        label: '新版歌词接口',
+        priority: 100,
+        kind: 'primary',
+        timeoutMs: 3000,
+        capabilities: { wordLevel: true, translation: true, romaji: true },
+        fetch: build('new'),
+      },
+      {
+        id: 'mock-legacy',
+        label: '旧版歌词接口',
+        priority: 60,
+        kind: 'backup',
+        timeoutMs: 2500,
+        capabilities: { wordLevel: false, translation: true, romaji: true },
+        fetch: build('legacy'),
+      },
     ];
   }
 }
