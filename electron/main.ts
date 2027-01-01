@@ -10,15 +10,118 @@ import {
   type MenuItemConstructorOptions,
 } from 'electron';
 import path from 'node:path';
+import { promises as fsp } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { MediaStore } from './mediaStore';
 
 const APP_NAME = 'ForeverMusic';
 const WINDOWS_APP_ID = 'com.forevermusic.desktop';
 const DEV_SERVER_URL = process.env.VITE_DEV_SERVER_URL;
+const MAX_AUDIO_CACHE_BYTES = 100 * 1024 * 1024;
+const MAX_DOWNLOAD_BYTES = 200 * 1024 * 1024;
 
 let mainWindow: BrowserWindow | null = null;
 let tray: Tray | null = null;
 let isQuitting = false;
+let closeToTrayPreference = true;
+let mediaStore: MediaStore | null = null;
+
+async function getMediaStore(): Promise<MediaStore> {
+  if (!mediaStore) {
+    mediaStore = new MediaStore(path.join(app.getPath('userData'), 'media-cache'));
+  }
+  await mediaStore.init();
+  return mediaStore;
+}
+
+function decodeDataUrl(url: string, maxBytes: number): { data: Uint8Array; mime?: string } {
+  const comma = url.indexOf(',');
+  if (comma < 0) throw new Error('无效的 data URL');
+  const meta = url.slice(5, comma);
+  const payload = url.slice(comma + 1);
+  const isBase64 = /;base64/i.test(meta);
+  const mime = meta.split(';')[0] || undefined;
+  const buffer = isBase64 ? Buffer.from(payload, 'base64') : Buffer.from(decodeURIComponent(payload), 'utf8');
+  if (buffer.byteLength > maxBytes) throw new Error('媒体数据超过大小限制');
+  return { data: new Uint8Array(buffer), mime };
+}
+
+/**
+ * 受控的媒体字节读取：
+ * - 只允许 http/https（无凭据）或应用自带相对资源（audio/、covers/ 下的静态文件）；
+ * - 拒绝任意本地文件路径与路径穿越；限制响应体大小与超时。
+ */
+async function loadMediaBytes(url: string, maxBytes: number): Promise<{ data: Uint8Array; mime?: string }> {
+  const trimmed = String(url ?? '').trim();
+  if (!trimmed) throw new Error('媒体地址为空');
+  if (trimmed.startsWith('data:')) return decodeDataUrl(trimmed, maxBytes);
+
+  if (/^https?:\/\//i.test(trimmed)) {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+      throw new Error('仅支持 http/https 媒体地址');
+    }
+    if (parsed.username || parsed.password) throw new Error('媒体地址不允许包含凭据');
+    const response = await fetch(parsed, {
+      method: 'GET',
+      redirect: 'follow',
+      signal: AbortSignal.timeout(60_000),
+    });
+    if (!response.ok) throw new Error(`上游媒体请求失败（HTTP ${response.status}）`);
+    const finalUrl = response.url ? new URL(response.url) : parsed;
+    if (finalUrl.protocol !== 'http:' && finalUrl.protocol !== 'https:') {
+      throw new Error('上游重定向到了不支持的协议');
+    }
+    const lengthHeader = Number(response.headers.get('content-length') ?? '0');
+    if (Number.isFinite(lengthHeader) && lengthHeader > maxBytes) {
+      throw new Error('媒体文件超过大小限制');
+    }
+    const arrayBuffer = await response.arrayBuffer();
+    if (arrayBuffer.byteLength > maxBytes) throw new Error('媒体文件超过大小限制');
+    return {
+      data: new Uint8Array(arrayBuffer),
+      mime: response.headers.get('content-type')?.split(';')[0] || undefined,
+    };
+  }
+
+  // 应用相对静态资源（例如 ./audio/s-001.mp3），只允许 audio/ 与 covers/
+  const relative = trimmed.replace(/^\.?\//, '');
+  if (!/^(audio|covers)\//.test(relative) || relative.includes('..') || path.isAbsolute(relative)) {
+    throw new Error('不支持的媒体地址');
+  }
+  if (DEV_SERVER_URL) {
+    const target = new URL(relative, DEV_SERVER_URL.endsWith('/') ? DEV_SERVER_URL : `${DEV_SERVER_URL}/`);
+    const response = await fetch(target, { signal: AbortSignal.timeout(30_000) });
+    if (!response.ok) throw new Error(`读取开发资源失败（HTTP ${response.status}）`);
+    const arrayBuffer = await response.arrayBuffer();
+    if (arrayBuffer.byteLength > maxBytes) throw new Error('媒体文件超过大小限制');
+    return {
+      data: new Uint8Array(arrayBuffer),
+      mime: response.headers.get('content-type')?.split(';')[0] || undefined,
+    };
+  }
+  const rendererRoot = path.resolve(__dirname, '..', 'dist', 'renderer');
+  const target = path.resolve(rendererRoot, relative);
+  const rel = path.relative(rendererRoot, target);
+  if (rel.startsWith('..') || path.isAbsolute(rel)) throw new Error('非法资源路径');
+  const stat = await fsp.stat(target);
+  if (!stat.isFile() || stat.size > maxBytes) throw new Error('媒体文件无效或超过大小限制');
+  const buffer = await fsp.readFile(target);
+  const ext = path.extname(target).toLowerCase();
+  const mime =
+    ext === '.mp3'
+      ? 'audio/mpeg'
+      : ext === '.flac'
+        ? 'audio/flac'
+        : ext === '.m4a'
+          ? 'audio/mp4'
+          : ext === '.wav'
+            ? 'audio/wav'
+            : ext === '.ogg'
+              ? 'audio/ogg'
+              : undefined;
+  return { data: new Uint8Array(buffer), mime };
+}
 
 /** 开发环境使用项目根目录 build/，打包后使用 extraResources 复制到 resources/build/ 的图标 */
 function resourcePath(...segments: string[]): string {
@@ -104,9 +207,9 @@ function createWindow(): void {
   win.on('unmaximize', () => sendWindowState(win));
   win.on('restore', () => sendWindowState(win));
 
-  // 点击关闭按钮时隐藏到系统托盘，音乐保持播放；通过托盘菜单「退出」真正退出
+  // 点击关闭按钮时默认隐藏到系统托盘（音乐保持播放）；可在设置中关闭「关闭到托盘」改为直接退出
   win.on('close', (event) => {
-    if (!isQuitting && tray) {
+    if (!isQuitting && tray && closeToTrayPreference) {
       event.preventDefault();
       win.hide();
     }
@@ -126,6 +229,17 @@ function createWindow(): void {
     if (url.startsWith('file://')) return;
     event.preventDefault();
     if (/^https?:\/\//i.test(url)) void shell.openExternal(url);
+  });
+
+  // Windows 鼠标侧键 / 触控板后退手势：交给渲染进程路由统一处理，
+  // 这样能从歌词页退出并恢复进入前页面的滚动位置（而不是只回退 hash）。
+  win.on('app-command', (_event, command) => {
+    if (win.webContents.isDestroyed()) return;
+    if (command === 'browser-backward') {
+      win.webContents.send('navigation:back');
+    } else if (command === 'browser-forward') {
+      win.webContents.send('navigation:forward');
+    }
   });
 
   // 开发环境：F12 / Ctrl+Shift+I 打开 DevTools（生产构建 devTools 已被禁用）
@@ -238,6 +352,13 @@ function registerIpcHandlers(): void {
     return windowForEvent(event)?.isMaximized() ?? false;
   });
 
+  ipcMain.handle('window:set-close-to-tray', (event, enabled: unknown) => {
+    if (!isTrustedSender(event)) return false;
+    if (typeof enabled !== 'boolean') return false;
+    closeToTrayPreference = enabled;
+    return true;
+  });
+
   /**
    * 受限的 JSON 请求代理：仅允许 http/https、GET、无凭据 URL、路径必须是绝对路径且不含 ..
    * 响应体限制 8MB，超时上限 15s。渲染进程永远拿不到任意网络/文件能力。
@@ -309,7 +430,15 @@ function registerIpcHandlers(): void {
         };
       }
       try {
-        return { ok: true, status: response.status, data: JSON.parse(text) as unknown };
+        const headersWithCookie = response.headers as unknown as { getSetCookie?: () => string[] };
+        const setCookie =
+          typeof headersWithCookie.getSetCookie === 'function' ? headersWithCookie.getSetCookie() : [];
+        return {
+          ok: true,
+          status: response.status,
+          data: JSON.parse(text) as unknown,
+          ...(Array.isArray(setCookie) && setCookie.length ? { setCookie } : {}),
+        };
       } catch {
         return { ok: false, status: response.status, error: '上游返回的不是有效 JSON' };
       }
@@ -322,6 +451,145 @@ function registerIpcHandlers(): void {
         status: 0,
         error: isTimeout ? `上游请求超时（${timeout} ms）` : `网络请求失败：${message}`,
       };
+    }
+  });
+
+  // -------------------------------------------------------------------------
+  // 媒体磁盘缓存（音频 / 歌词）与歌曲下载
+  // -------------------------------------------------------------------------
+  ipcMain.handle('cache:stats', async (event) => {
+    if (!isTrustedSender(event)) return null;
+    try {
+      return await (await getMediaStore()).stats();
+    } catch {
+      return null;
+    }
+  });
+
+  ipcMain.handle('cache:audio-get', async (event, payload: unknown) => {
+    if (!isTrustedSender(event)) return { found: false };
+    const key = (payload as { key?: unknown } | null)?.key;
+    if (typeof key !== 'string' || !key.trim()) return { found: false };
+    try {
+      return await (await getMediaStore()).audioGet(key);
+    } catch {
+      return { found: false };
+    }
+  });
+
+  ipcMain.handle('cache:audio-put', async (event, payload: unknown) => {
+    if (!isTrustedSender(event)) return { ok: false, error: '不受信任的调用来源' };
+    if (!payload || typeof payload !== 'object') return { ok: false, error: '无效的缓存参数' };
+    const { key, url, title, mime } = payload as {
+      key?: unknown;
+      url?: unknown;
+      title?: unknown;
+      mime?: unknown;
+    };
+    if (typeof key !== 'string' || !key.trim() || typeof url !== 'string') {
+      return { ok: false, error: '缓存 key 与媒体地址必须为字符串' };
+    }
+    try {
+      const media = await loadMediaBytes(url, MAX_AUDIO_CACHE_BYTES);
+      const stored = await (await getMediaStore()).audioPut({
+        key,
+        data: media.data,
+        ...(typeof mime === 'string' && mime ? { mime } : media.mime ? { mime: media.mime } : {}),
+        ...(typeof title === 'string' && title ? { title } : {}),
+      });
+      return { ok: true, ...stored };
+    } catch (error) {
+      return { ok: false, error: error instanceof Error ? error.message : '写入音频缓存失败' };
+    }
+  });
+
+  ipcMain.handle('cache:audio-remove', async (event, payload: unknown) => {
+    if (!isTrustedSender(event)) return false;
+    const key = (payload as { key?: unknown } | null)?.key;
+    if (typeof key !== 'string' || !key.trim()) return false;
+    try {
+      return await (await getMediaStore()).audioRemove(key);
+    } catch {
+      return false;
+    }
+  });
+
+  ipcMain.handle('cache:audio-clear', async (event) => {
+    if (!isTrustedSender(event)) return 0;
+    try {
+      return await (await getMediaStore()).audioClear();
+    } catch {
+      return 0;
+    }
+  });
+
+  ipcMain.handle('cache:lyrics-get-all', async (event) => {
+    if (!isTrustedSender(event)) return [];
+    try {
+      return await (await getMediaStore()).lyricsGetAll();
+    } catch {
+      return [];
+    }
+  });
+
+  ipcMain.handle('cache:lyrics-put', async (event, payload: unknown) => {
+    if (!isTrustedSender(event)) return { stored: false, chars: 0, evicted: 0 };
+    if (!payload || typeof payload !== 'object') return { stored: false, chars: 0, evicted: 0 };
+    const { key, entry } = payload as { key?: unknown; entry?: unknown };
+    if (typeof key !== 'string' || !key.trim() || entry === undefined) {
+      return { stored: false, chars: 0, evicted: 0 };
+    }
+    try {
+      return await (await getMediaStore()).lyricsPut(key, entry);
+    } catch {
+      return { stored: false, chars: 0, evicted: 0 };
+    }
+  });
+
+  ipcMain.handle('cache:lyrics-delete', async (event, payload: unknown) => {
+    if (!isTrustedSender(event)) return false;
+    const key = (payload as { key?: unknown } | null)?.key;
+    if (typeof key !== 'string' || !key.trim()) return false;
+    try {
+      return await (await getMediaStore()).lyricsDelete(key);
+    } catch {
+      return false;
+    }
+  });
+
+  ipcMain.handle('cache:lyrics-clear', async (event) => {
+    if (!isTrustedSender(event)) return 0;
+    try {
+      return await (await getMediaStore()).lyricsClear();
+    } catch {
+      return 0;
+    }
+  });
+
+  ipcMain.handle('cache:clear', async (event) => {
+    if (!isTrustedSender(event)) return { audio: 0, lyrics: 0 };
+    try {
+      return await (await getMediaStore()).clearAll();
+    } catch {
+      return { audio: 0, lyrics: 0 };
+    }
+  });
+
+  ipcMain.handle('download:song', async (event, payload: unknown) => {
+    if (!isTrustedSender(event)) return { ok: false, error: '不受信任的调用来源' };
+    if (!payload || typeof payload !== 'object') return { ok: false, error: '无效的下载参数' };
+    const { url, fileName } = payload as { url?: unknown; fileName?: unknown };
+    if (typeof url !== 'string' || !url.trim() || typeof fileName !== 'string' || !fileName.trim()) {
+      return { ok: false, error: '下载地址与文件名必须为字符串' };
+    }
+    try {
+      const media = await loadMediaBytes(url, MAX_DOWNLOAD_BYTES);
+      const store = await getMediaStore();
+      const targetDir = path.join(app.getPath('downloads'), 'ForeverMusic');
+      const saved = await store.saveDownload(targetDir, fileName, media.data);
+      return { ok: true, path: saved.path, size: saved.size };
+    } catch (error) {
+      return { ok: false, error: error instanceof Error ? error.message : '歌曲下载失败' };
     }
   });
 }
@@ -366,6 +634,6 @@ if (!gotSingleInstanceLock) {
   });
 
   app.on('window-all-closed', () => {
-    if (isQuitting || !tray) app.quit();
+    if (isQuitting || !tray || !closeToTrayPreference) app.quit();
   });
 }
