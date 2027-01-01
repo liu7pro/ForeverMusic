@@ -8,6 +8,8 @@ interface LyricLineViewProps {
   active: boolean;
   passed: boolean;
   mode: 'full' | 'preview';
+  showTranslation: boolean;
+  showRomaji: boolean;
   onSeek: (line: LyricLine, index: number) => void;
   registerRef: (index: number, element: HTMLButtonElement | null) => void;
 }
@@ -24,6 +26,8 @@ export const LyricLineView = memo(function LyricLineView({
   active,
   passed,
   mode,
+  showTranslation,
+  showRomaji,
   onSeek,
   registerRef,
 }: LyricLineViewProps) {
@@ -59,12 +63,12 @@ export const LyricLineView = memo(function LyricLineView({
           <span className="lyric-text">{line.text}</span>
         )}
       </span>
-      {line.translation && (
+      {showTranslation && line.translation && (
         <span className="lyric-translation" lang="zh-CN">
           {line.translation}
         </span>
       )}
-      {line.romaji && (
+      {showRomaji && line.romaji && (
         <span className="lyric-romaji" lang="ja-Latn">
           {line.romaji}
         </span>

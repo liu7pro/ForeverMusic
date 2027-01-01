@@ -1,3 +1,4 @@
+import type { LyricsProviderReport } from '@shared/lyrics';
 import { cx } from '@/lib/format';
 import { Icon } from '@/components/Icon';
 import type { LyricsErrorInfo } from './useLyrics';
@@ -45,10 +46,22 @@ export function lyricErrorMessage(error: LyricsErrorInfo): string {
 interface ErrorProps extends ModeProps {
   error: LyricsErrorInfo;
   attempts: number;
+  providers?: LyricsProviderReport[];
+  totalMs?: number;
   onRetry: () => void;
 }
 
-export function LyricsErrorState({ error, attempts, onRetry, mode }: ErrorProps) {
+function sourceOutcome(provider: LyricsProviderReport): string {
+  if (provider.hit) return '命中';
+  if (provider.empty) return '空结果';
+  if (provider.error?.code === 'TIMEOUT') return '超时';
+  if (provider.error?.code === 'NETWORK') return '网络错误';
+  if (provider.error?.code === 'ABORTED') return '已取消';
+  return '失败';
+}
+
+export function LyricsErrorState({ error, attempts, providers, totalMs, onRetry, mode }: ErrorProps) {
+  const attemptedProviders = (providers ?? []).filter((provider) => provider.attempted);
   return (
     <div className={cx('lyrics-state lyrics-error', `lyrics-state--${mode}`)} role="alert">
       <div className="lyrics-state-icon lyrics-state-icon--error" aria-hidden="true">
@@ -58,8 +71,24 @@ export function LyricsErrorState({ error, attempts, onRetry, mode }: ErrorProps)
       <p className="lyrics-state-desc">{lyricErrorMessage(error)}</p>
       {mode === 'full' && (
         <p className="lyrics-error-detail">
-          {attempts > 0 ? `已尝试 ${attempts} 次` : '未发出请求'} · {error.message}
+          {attempts > 0 ? `已尝试 ${attempts} 次` : '未发出请求'}
+          {typeof totalMs === 'number' && totalMs > 0 ? ` · 共耗时 ${Math.round(totalMs)} ms` : ''} · {error.message}
         </p>
+      )}
+      {mode === 'full' && attemptedProviders.length > 0 && (
+        <ul className="lyrics-source-trace" aria-label="歌词源尝试记录">
+          {attemptedProviders.map((provider) => (
+            <li
+              key={provider.providerId}
+              className={cx('lyrics-source-trace-item', provider.hit ? 'is-hit' : provider.empty ? 'is-empty' : 'is-fail')}
+            >
+              <span className="lyrics-source-trace-name">{provider.providerLabel}</span>
+              <span className="lyrics-source-trace-meta">
+                {sourceOutcome(provider)} · {provider.attempts} 次 · {Math.round(provider.durationMs)} ms
+              </span>
+            </li>
+          ))}
+        </ul>
       )}
       <button type="button" className="btn btn--filled lyrics-retry-btn" onClick={onRetry}>
         <Icon name="refresh" size={18} />

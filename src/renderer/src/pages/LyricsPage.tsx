@@ -1,16 +1,16 @@
-import type { CSSProperties } from 'react';
+import { useCallback, useEffect, type CSSProperties } from 'react';
 import { Cover } from '@/components/Cover';
 import { Icon } from '@/components/Icon';
 import { ImmersiveBackdrop, TransportBar } from '@/components/Immersive';
 import { useOverlays } from '@/components/Overlays';
 import { LyricsPanel } from '@/lyrics/LyricsPanel';
-import { artistNames, cx } from '@/lib/format';
+import { artistNames, cx, formatPlaybackRate } from '@/lib/format';
 import { getAlbumTone } from '@/lib/palette';
 import { goBack, navigate } from '@/lib/router';
 import { toast } from '@/lib/toast';
 import { usePlaybackHotkeys } from '@/lib/usePlaybackHotkeys';
 import { useLibrary } from '@/store/library';
-import { usePlayer } from '@/store/player';
+import { player, usePlayer } from '@/store/player';
 
 /**
  * 沉浸式歌词页：左侧专辑 / 歌曲信息与精简控制，右侧完整歌词舞台。
@@ -19,6 +19,7 @@ import { usePlayer } from '@/store/player';
 export function LyricsPage() {
   const song = usePlayer((state) => state.currentSong);
   const isPlaying = usePlayer((state) => state.isPlaying);
+  const playbackRate = usePlayer((state) => state.playbackRate);
   const { state: library, actions } = useLibrary();
   const overlays = useOverlays();
   usePlaybackHotkeys();
@@ -31,6 +32,24 @@ export function LyricsPage() {
 
   const liked = song ? library.likedSongIds.includes(song.id) : false;
 
+  /** 统一退出入口：按钮 / ESC / 标题栏返回 / 鼠标侧键均走这里，回到进入歌词页之前的页面 */
+  const exitLyrics = useCallback(() => {
+    goBack(song ? '/player' : '/home');
+  }, [song]);
+
+  // ESC 退出歌词页；当队列侧栏 / 弹窗 / 歌曲菜单打开时让它们优先处理 ESC，避免误退
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape' || event.defaultPrevented || event.isComposing) return;
+      if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      if (document.querySelector('.sheet-layer, .modal-layer, .song-menu, [aria-modal="true"]')) return;
+      event.preventDefault();
+      exitLyrics();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [exitLyrics]);
+
   const handleToggleLike = () => {
     if (!song) return;
     const nowLiked = actions.toggleLike(song.id);
@@ -42,7 +61,13 @@ export function LyricsPage() {
       <div className="immersive lyrics-page lyrics-page--empty" style={toneStyle}>
         <ImmersiveBackdrop cover="" tone={tone} />
         <header className="immersive-topbar">
-          <button type="button" className="immersive-pill-btn" onClick={() => goBack('/home')}>
+          <button
+            type="button"
+            className="immersive-pill-btn immersive-back-btn"
+            aria-label="返回上一页"
+            title="返回上一页（Esc）"
+            onClick={exitLyrics}
+          >
             <Icon name="chevronLeft" size={18} />
             返回
           </button>
@@ -71,7 +96,13 @@ export function LyricsPage() {
       <ImmersiveBackdrop cover={song.cover} tone={tone} />
 
       <header className="immersive-topbar">
-        <button type="button" className="immersive-pill-btn" onClick={() => goBack('/player')}>
+        <button
+          type="button"
+          className="immersive-pill-btn immersive-back-btn"
+          aria-label="返回上一页"
+          title="返回上一页（Esc）"
+          onClick={exitLyrics}
+        >
           <Icon name="chevronLeft" size={18} />
           返回
         </button>
@@ -131,6 +162,19 @@ export function LyricsPage() {
             >
               <Icon name="playlistAdd" size={18} />
               添加到歌单
+            </button>
+            <button
+              type="button"
+              className={cx('glass-pill-btn', 'glass-rate-btn', playbackRate !== 1 && 'is-active')}
+              aria-label={`播放速度 ${formatPlaybackRate(playbackRate)}，点击切换`}
+              title="播放速度（点击切换）"
+              onClick={() => {
+                const rate = player.cyclePlaybackRate();
+                toast.success(`播放速度 ${formatPlaybackRate(rate)}`);
+              }}
+            >
+              <Icon name="timer" size={18} />
+              {formatPlaybackRate(playbackRate)}
             </button>
             <span className={cx('lyrics-playing-dot', isPlaying && 'is-playing')} aria-hidden="true" />
           </div>

@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { cx, artistNames, formatClock, formatTotalDuration } from '@/lib/format';
+import { navigate } from '@/lib/router';
 import { player, usePlayer } from '@/store/player';
 import { Cover } from './Cover';
 import { EmptyState } from './EmptyState';
@@ -201,7 +202,11 @@ export function QueueSheet({ open, onClose }: QueueSheetProps) {
   useEffect(() => {
     if (!open) return;
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') onCloseRef.current();
+      if (event.key !== 'Escape') return;
+      // 侧栏打开时 ESC 只用于关闭侧栏，不能继续冒泡触发歌词页退出
+      event.preventDefault();
+      event.stopPropagation();
+      onCloseRef.current();
     };
     document.addEventListener('keydown', handleKeyDown);
     const timer = window.setTimeout(() => closeRef.current?.focus(), 60);
@@ -223,6 +228,19 @@ export function QueueSheet({ open, onClose }: QueueSheetProps) {
             <h2>播放队列</h2>
           </div>
           <div className="queue-sheet-head-actions">
+            <button
+              type="button"
+              className="icon-btn queue-sheet-lyrics-btn"
+              aria-label="打开歌词页"
+              title="打开歌词页"
+              onClick={() => {
+                // 先关闭侧边队列，避免遮罩残留在歌词页上拦截点击；再进入歌词页
+                onCloseRef.current();
+                navigate('/lyrics');
+              }}
+            >
+              <Icon name="lyrics" size={19} />
+            </button>
             <a className="icon-btn" href="#/queue" title="打开完整队列页" aria-label="打开完整队列页" onClick={onClose}>
               <Icon name="expand" size={19} />
             </a>

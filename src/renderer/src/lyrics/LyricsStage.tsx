@@ -14,6 +14,7 @@ import {
 } from '@shared/lyrics';
 import { cx } from '@/lib/format';
 import { player, usePlayer } from '@/store/player';
+import { getSettings, useSettings } from '@/store/settings';
 import { LyricLineView } from './LyricLineView';
 
 interface LyricsStageProps {
@@ -43,6 +44,8 @@ export function LyricsStage({ parsed, mode }: LyricsStageProps) {
   const animationRef = useRef<number | null>(null);
   const firstScrollRef = useRef(true);
   const isPlaying = usePlayer((state) => state.isPlaying);
+  const settings = useSettings();
+  const { showTranslation, showRomaji, lyricFollow, lyricClickSeek, lyricOffsetMs } = settings;
 
   const [activeIndex, setActiveIndex] = useState(-1);
   const [manual, setManual] = useState(false);
@@ -91,8 +94,9 @@ export function LyricsStage({ parsed, mode }: LyricsStageProps) {
         return;
       }
       const reduceMotion =
-        typeof window.matchMedia === 'function' &&
-        window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        getSettings().reduceMotion ||
+        (typeof window.matchMedia === 'function' &&
+          window.matchMedia('(prefers-reduced-motion: reduce)').matches);
       if (reduceMotion || duration <= 0) {
         viewport.scrollTop = target;
         return;
@@ -151,6 +155,8 @@ export function LyricsStage({ parsed, mode }: LyricsStageProps) {
     }
     cancelAnimation();
     clearManualTimer();
+    // 关闭「自动滚动跟随」时不自动回中，仍可点击「回到当前」手动回中
+    if (!getSettings().lyricFollow) return;
     manualTimerRef.current = window.setTimeout(() => {
       manualTimerRef.current = null;
       if (!manualRef.current) return;
@@ -160,10 +166,10 @@ export function LyricsStage({ parsed, mode }: LyricsStageProps) {
     }, MANUAL_IDLE_MS);
   }, [cancelAnimation, clearManualTimer, lines.length, scrollToIndex]);
 
-  // 时间轴绘制：只写 DOM 变量，避免逐帧 React 渲染
+  // 时间轴绘制：读取经过音频时钟校正的歌词时间（与真实播放位置对齐），只写 DOM 变量，避免逐帧 React 渲染
   const paint = useCallback(() => {
     if (!lines.length) return;
-    const timeMs = player.getCurrentTime() * 1000;
+    const timeMs = player.getLyricTimeMs() + lyricOffsetMs;
     const frame = resolveLyricFrame(lines, timeMs);
     if (frame.activeIndex !== activeIndexRef.current) {
       activeIndexRef.current = frame.activeIndex;
@@ -183,7 +189,7 @@ export function LyricsStage({ parsed, mode }: LyricsStageProps) {
     } else {
       element.style.setProperty('--p', `${(frame.lineProgress * 100).toFixed(2)}%`);
     }
-  }, [lines]);
+  }, [lines, lyricOffsetMs]);
 
   // 播放中：约 30fps 的 rAF 循环；暂停时：仅在 seek / 状态变化时绘制一次
   useEffect(() => {
@@ -206,8 +212,9 @@ export function LyricsStage({ parsed, mode }: LyricsStageProps) {
     return () => cancelAnimationFrame(rafId);
   }, [isPlaying, paint]);
 
-  // 激活行变化 → 自动回中（手动浏览时暂停跟随）
+  // 激活行变化 → 自动回中（手动浏览或关闭自动跟随时暂停跟随）
   useEffect(() => {
+    if (!lyricFollow) return;
     if (manualRef.current) return;
     if (firstScrollRef.current) {
       firstScrollRef.current = false;
@@ -215,7 +222,7 @@ export function LyricsStage({ parsed, mode }: LyricsStageProps) {
       return;
     }
     scrollToIndex(activeIndex, true);
-  }, [activeIndex, scrollToIndex]);
+  }, [activeIndex, scrollToIndex, lyricFollow]);
 
   // 新激活行的填充立即落到最新进度
   useEffect(() => {
@@ -230,7 +237,7 @@ export function LyricsStage({ parsed, mode }: LyricsStageProps) {
     const observer = new ResizeObserver(() => {
       cancelAnimationFrame(rafId);
       rafId = requestAnimationFrame(() => {
-        if (!manualRef.current) {
+        if (!manualRef.current && getSettings().lyricFollow) {
           cancelAnimation();
           const viewportNow = viewportRef.current;
           if (viewportNow) viewportNow.scrollTop = computeTarget(activeIndexRef.current);
@@ -255,7 +262,9 @@ export function LyricsStage({ parsed, mode }: LyricsStageProps) {
 
   const handleSeek = useCallback(
     (line: LyricLine, index: number) => {
-      player.seek(line.start / 1000);
+      if (!lyricClickSeek) return;
+      // 时间偏移生效时，跳转到对应的音频位置（负值由 player.seek 自动夹到 0）
+      player.seek((line.start - lyricOffsetMs) / 1000);
       clearManualTimer();
       manualRef.current = false;
       setManual(false);
@@ -263,7 +272,7 @@ export function LyricsStage({ parsed, mode }: LyricsStageProps) {
       setActiveIndex(index);
       scrollToIndex(index, true, 680);
     },
-    [clearManualTimer, scrollToIndex],
+    [clearManualTimer, scrollToIndex, lyricClickSeek, lyricOffsetMs],
   );
 
   const handlePointerDown = useCallback(
@@ -306,6 +315,8 @@ export function LyricsStage({ parsed, mode }: LyricsStageProps) {
               active={index === activeIndex}
               passed={index < activeIndex}
               mode={mode}
+              showTranslation={showTranslation}
+              showRomaji={showRomaji}
               onSeek={handleSeek}
               registerRef={registerRef}
             />
