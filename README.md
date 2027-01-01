@@ -502,6 +502,7 @@ npm run test:lyrics
 | 全屏设置 | 设置弹窗改为 100vw × 100vh 全屏：320px 导航栏（返回按钮、标题、药丸搜索框、药丸导航、Forever Music 版本条）+ 最大宽度 920px 居中内容区 + 右上角旋转关闭按钮 + 整页打开/关闭动画；通过 `:has(.w-70 nav)` 首帧兜底与微任务标记消除旧窗口闪现。 |
 | 修复下拉框无法展开 | 不再用 `!important` 覆盖设置弹窗 `z-index`（原 1000 盖住弹窗浮层，或 300 被遮罩 302 盖住导致点击穿透）。保留应用动态层级：弹窗内容与遮罩同为 302（内容在后绘制），内部 Select 浮层获得 303，位于弹窗之上，界面语言等下拉框可正常展开并点击。 |
 | 修复设置弹窗卡在加载中 | 重写 `__vitePreload`：CSS 预加载先绑定 `load/error` 再插入 `<link>` 并加 4s 超时，预加载失败不阻断模块导入，模块导入失败自动重试 2 次；`material-you.js` 在应用就绪后预热设置弹窗的 3 个懒加载 CSS 与 `SettingsContent` 模块，并增加看门狗（弹窗仅显示「加载中」超过 3.5s 时自动关闭并重新打开重试）。同时把更新检查仓库名从误写的 `Forever Music` 修正为 `liu7pro/ForeverMusic`。 |
+| 清理剩余报错 | 更新检查遇到仓库暂无 Release（`No published versions on GitHub` / 404）时转为 `upToDate`，并过滤 electron-updater 内部 logger 与 `error` 事件中的此类良性错误，不再写入错误日志；移除未使用的 `logo.woff2` preload，消除渲染进程预加载警告。 |
 | 仅在线内容 | 「我喜欢的音乐」只保留「在线」标签页；侧栏「我的歌单」移除本地/在线下拉；创建歌单只创建在线歌单；状态默认 `myPlaylistSource = "online"`、`likedPageTab = "online"`。 |
 | 移除不需要的功能 | 删除「AI 集成」设置分类；删除「桌面歌词」设置分区、字体目标、快捷键、托盘项、播放栏按钮与启动恢复逻辑（主进程开关恒关闭）；删除「导入插件」区块；删除「Orpheus 协议」开关并禁用协议注册；引导页歌词说明去掉桌面歌词文案。 |
 | 默认启用下载 | 主进程、渲染端默认配置与设置定义中 `download.enabled` 默认值均为 `true`，运行时强制启用。 |
@@ -517,6 +518,6 @@ npm run test:lyrics
 | --- | --- | --- |
 | ![配色](forever-music-material-you/docs/preview-palette.png) | ![绿色配色](forever-music-material-you/docs/preview-palette-green.png) | ![搜索](forever-music-material-you/docs/preview-search.png) |
 
-工作区路径：`C:\Users\wslaoliu7a\Desktop\WorkSpace\ForeverMusic\ForeverMusic\ForeverMusic.exe`；`resources/app.asar` 为 19,232,394 字节（SHA-256 `193d503ac180c99674dee0457756c7b40e011e81e7edc72035d5acb985037eb8`），`ForeverMusic.exe` SHA-256 `84010bba9feddeb49ed2eeef807a31d4e2c4dadc497f8262a4ed404a99990036`。`C:\Program Files` 下的旧安装副本与 HKLM 卸载项因无管理员权限未改动，请直接运行工作区中的 `ForeverMusic\ForeverMusic.exe`。
+工作区路径：`C:\Users\wslaoliu7a\Desktop\WorkSpace\ForeverMusic\ForeverMusic\ForeverMusic.exe`；`resources/app.asar` 为 19,232,962 字节（SHA-256 `1c558ecac0c52f4721bb1b02bd2f0d6cb0e329cdb071ad6cde06b23910b3c505`），`ForeverMusic.exe` SHA-256 `84010bba9feddeb49ed2eeef807a31d4e2c4dadc497f8262a4ed404a99990036`。`C:\Program Files` 下的旧安装副本与 HKLM 卸载项因无管理员权限未改动，请直接运行工作区中的 `ForeverMusic\ForeverMusic.exe`。
 
 
