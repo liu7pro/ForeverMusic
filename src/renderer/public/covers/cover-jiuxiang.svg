@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" width="600" height="600">
+<defs>
+  <filter id="grain" x="0" y="0" width="100%" height="100%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.82" numOctaves="3" seed="17" stitchTiles="stitch" result="n"/>
+    <feColorMatrix in="n" type="saturate" values="0"/>
+  </filter>
+  <filter id="soft" x="-20%" y="-20%" width="140%" height="140%">
+    <feGaussianBlur stdDeviation="18"/>
+  </filter>
+</defs>
+<rect width="600" height="600" fill="#E5D3B6"/>
+
+  <polygon points="330,600 600,600 600,170 470,120" fill="#D8C3A4" opacity=".55"/>
+  <path d="M330 600 L330 258 C330 160 448 160 448 258 L448 600 Z" fill="#B75D3F"/>
+  <path d="M358 600 L358 276 C358 210 420 210 420 276 L420 600 Z" fill="#274F49"/>
+  <path d="M358 600 L358 276 C358 210 420 210 420 276 L420 600 Z" fill="none" stroke="#1C3834" stroke-width="4" opacity=".5"/>
+  <rect x="330" y="566" width="140" height="20" rx="3" fill="#8D4A34"/>
+  <rect x="318" y="586" width="164" height="14" rx="3" fill="#7A3F2D"/>
+  <circle cx="408" cy="420" r="5" fill="#E9C97E"/>
+  <path d="M490 600 L490 430 L524 430 L524 600 Z" fill="#8C4532"/>
+  <path d="M507 430 C470 390 480 350 507 322 C534 350 544 390 507 430 Z" fill="#4F5C40"/>
+  <path d="M507 430 C478 402 470 374 484 352 M507 430 C532 402 542 378 530 356 M507 424 L507 356" stroke="#2F3A29" stroke-width="2.2" fill="none" opacity=".65"/>
+  <rect x="476" y="428" width="62" height="16" rx="4" fill="#6A3A2A"/>
+  <circle cx="106" cy="118" r="52" fill="none" stroke="#2D231D" stroke-width="1.3" opacity=".35"/>
+  <circle cx="106" cy="118" r="36" fill="none" stroke="#2D231D" stroke-width="1.3" opacity=".22"/>
+  <text x="48" y="88" font-family="'Noto Sans CJK SC','Noto Sans SC','PingFang SC','Microsoft YaHei',Helvetica,Arial,sans-serif" font-size="12" font-weight="600" fill="#2D231D" text-anchor="start" letter-spacing="4" opacity="0.65">CHEN MO · 2024</text>
+  <text x="42" y="258" font-family="'Noto Serif CJK SC','Noto Serif SC','Songti SC','SimSun',Georgia,serif" font-size="92" font-weight="700" fill="#2D231D" text-anchor="start" letter-spacing="4" opacity="1">旧巷口</text>
+  <text x="48" y="302" font-family="'Noto Sans CJK SC','Noto Sans SC','PingFang SC','Microsoft YaHei',Helvetica,Arial,sans-serif" font-size="14" font-weight="700" fill="#8D4A34" text-anchor="start" letter-spacing="5" opacity="1">OLD ALLEY</text>
+  <line x1="48" y1="326" x2="238" y2="326" stroke="#2D231D" stroke-width="1.4" opacity=".5"/>
+  <text x="48" y="360" font-family="'Noto Sans CJK SC','Noto Sans SC','PingFang SC','Microsoft YaHei',Helvetica,Arial,sans-serif" font-size="14" font-weight="500" fill="#3A2C24" text-anchor="start" letter-spacing="0" opacity="0.8">雨停之前，我们在巷口等一场晴天。</text>
+  <text x="48" y="558" font-family="'Noto Sans CJK SC','Noto Sans SC','PingFang SC','Microsoft YaHei',Helvetica,Arial,sans-serif" font-size="13" font-weight="600" fill="#EFE1C8" text-anchor="start" letter-spacing="0" opacity="0.85">03</text>
+  
+<rect width="600" height="600" filter="url(#grain)" opacity="0.4" style="mix-blend-mode:soft-light"/>
+</svg>

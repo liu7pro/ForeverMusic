@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" width="600" height="600">
+<defs>
+  <filter id="grain" x="0" y="0" width="100%" height="100%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.82" numOctaves="3" seed="83" stitchTiles="stitch" result="n"/>
+    <feColorMatrix in="n" type="saturate" values="0"/>
+  </filter>
+  <filter id="soft" x="-20%" y="-20%" width="140%" height="140%">
+    <feGaussianBlur stdDeviation="18"/>
+  </filter>
+</defs>
+<rect width="600" height="600" fill="#E4C98F"/>
+
+  <path d="M0 470 C100 438 190 482 300 458 S480 430 600 462 L600 600 L0 600 Z" fill="#8C8A5A"/>
+  <path d="M0 522 C120 496 220 536 330 514 S518 496 600 518 L600 600 L0 600 Z" fill="#5F6445"/>
+  <circle cx="448" cy="164" r="82" fill="#F6EAD0" opacity=".85"/>
+  <g transform="translate(356 286) rotate(24)">
+    <rect x="-30" y="-178" width="60" height="150" rx="8" fill="#7C4326"/>
+    <rect x="-36" y="-196" width="72" height="26" rx="8" fill="#5B2F1A"/>
+    <rect x="-8" y="-220" width="16" height="28" rx="4" fill="#5B2F1A"/>
+    <circle cx="0" cy="8" r="92" fill="#B65B3A"/>
+    <circle cx="0" cy="8" r="64" fill="#C96A44"/>
+    <circle cx="0" cy="8" r="30" fill="#3C2416"/>
+    <circle cx="0" cy="8" r="36" fill="none" stroke="#F2D9A6" stroke-width="2" opacity=".55"/>
+    <rect x="-46" y="82" width="92" height="20" rx="5" fill="#7C2F1E"/>
+    <g stroke="#F2D9A6" stroke-width="1.6" opacity=".85">
+      <line x1="-12" y1="-178" x2="-12" y2="90"/><line x1="-4" y1="-178" x2="-4" y2="90"/><line x1="4" y1="-178" x2="4" y2="90"/><line x1="12" y1="-178" x2="12" y2="90"/>
+    </g>
+    <line x1="0" y1="-212" x2="0" y2="-178" stroke="#F2D9A6" stroke-width="1.4" opacity=".7"/>
+    <circle cx="0" cy="-168" r="6" fill="#3C2416"/><circle cx="0" cy="-150" r="6" fill="#3C2416"/><circle cx="0" cy="-132" r="6" fill="#3C2416"/>
+  </g>
+  <text x="48" y="84" font-family="'Noto Sans CJK SC','Noto Sans SC','PingFang SC','Microsoft YaHei',Helvetica,Arial,sans-serif" font-size="12" font-weight="700" fill="#3B2A17" text-anchor="start" letter-spacing="3.8" opacity="0.8">FOLK MEMORIES · 拾光</text>
+  <text x="42" y="184" font-family="'Noto Serif CJK SC','Noto Serif SC','Songti SC','SimSun',Georgia,serif" font-size="86" font-weight="700" fill="#2F2416" text-anchor="start" letter-spacing="5" opacity="1">民谣拾光</text>
+  <text x="48" y="224" font-family="'Noto Sans CJK SC','Noto Sans SC','PingFang SC','Microsoft YaHei',Helvetica,Arial,sans-serif" font-size="15" font-weight="500" fill="#4A3620" text-anchor="start" letter-spacing="0" opacity="1">把故事唱给晚风，把四季写进和弦。</text>
+  <line x1="48" y1="252" x2="290" y2="252" stroke="#2F2416" stroke-width="1.4" opacity=".5"/>
+  <text x="48" y="560" font-family="'Noto Sans CJK SC','Noto Sans SC','PingFang SC','Microsoft YaHei',Helvetica,Arial,sans-serif" font-size="11" font-weight="600" fill="#F2E3C6" text-anchor="start" letter-spacing="3" opacity="1">GUITAR · STORIES · FOUR SEASONS</text>
+  <text x="552" y="560" font-family="'Noto Sans CJK SC','Noto Sans SC','PingFang SC','Microsoft YaHei',Helvetica,Arial,sans-serif" font-size="11" font-weight="600" fill="#F2E3C6" text-anchor="end" letter-spacing="2.4" opacity="0.85">08 TRACKS</text>
+  
+<rect width="600" height="600" filter="url(#grain)" opacity="0.4" style="mix-blend-mode:soft-light"/>
+</svg>

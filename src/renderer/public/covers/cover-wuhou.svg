@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" width="600" height="600">
+<defs>
+  <filter id="grain" x="0" y="0" width="100%" height="100%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.82" numOctaves="3" seed="23" stitchTiles="stitch" result="n"/>
+    <feColorMatrix in="n" type="saturate" values="0"/>
+  </filter>
+  <filter id="soft" x="-20%" y="-20%" width="140%" height="140%">
+    <feGaussianBlur stdDeviation="18"/>
+  </filter>
+</defs>
+<rect width="600" height="600" fill="#4FA9B7"/>
+
+  <rect x="0" y="404" width="600" height="196" fill="#2F8899"/>
+  <path d="M0 404 C70 384 130 422 200 402 S330 380 400 402 S530 424 600 400 L600 420 L0 420 Z" fill="#F4E4C1" opacity=".55"/>
+  <path d="M0 470 C82 446 140 486 222 464 S362 442 440 466 S548 484 600 462 L600 480 C540 500 470 486 400 482 S250 504 170 490 S60 504 0 488 Z" fill="#F4E4C1" opacity=".28"/>
+  <path d="M0 536 C90 512 156 550 240 530 S396 508 470 530 S558 544 600 528 L600 546 C540 564 470 552 392 550 S230 570 150 556 S56 566 0 552 Z" fill="#F4E4C1" opacity=".22"/>
+  <circle cx="468" cy="126" r="86" fill="#F2C84B"/>
+  <g transform="translate(190 292)">
+    <path d="M-140 0 A140 140 0 0 1 140 0 Z" fill="#EE8A5B"/>
+    <path d="M-140 0 A140 140 0 0 1 140 0" fill="none" stroke="#F4E4C1" stroke-width="6"/>
+    <path d="M0 0 L-105 -92 M0 0 L-52 -130 M0 0 L52 -130 M0 0 L105 -92 M0 0 L-140 0 M0 0 L140 0" stroke="#F4E4C1" stroke-width="4" opacity=".8"/>
+    <circle cx="0" cy="0" r="10" fill="#F4E4C1"/>
+    <rect x="-4" y="6" width="8" height="122" rx="4" fill="#F4E4C1"/>
+  </g>
+  <circle cx="106" cy="160" r="34" fill="none" stroke="#F4E4C1" stroke-width="2" opacity=".8"/>
+  <circle cx="106" cy="160" r="22" fill="none" stroke="#F4E4C1" stroke-width="1.4" opacity=".5"/>
+  <text x="46" y="82" font-family="'Noto Sans CJK SC','Noto Sans SC','PingFang SC','Microsoft YaHei',Helvetica,Arial,sans-serif" font-size="58" font-weight="800" fill="#F4E4C1" text-anchor="start" letter-spacing="-1.5" opacity="1">03:30</text>
+  <text x="48" y="112" font-family="'Noto Sans CJK SC','Noto Sans SC','PingFang SC','Microsoft YaHei',Helvetica,Arial,sans-serif" font-size="12" font-weight="600" fill="#F4E4C1" text-anchor="start" letter-spacing="4" opacity="0.85">PM · SUMMER TAPE</text>
+  <text x="42" y="500" font-family="'Noto Serif CJK SC','Noto Serif SC','Songti SC','SimSun',Georgia,serif" font-size="74" font-weight="700" fill="#F4E4C1" text-anchor="start" letter-spacing="3" opacity="1">午后三点半</text>
+  <text x="46" y="546" font-family="'Noto Sans CJK SC','Noto Sans SC','PingFang SC','Microsoft YaHei',Helvetica,Arial,sans-serif" font-size="16" font-weight="600" fill="#F4E4C1" text-anchor="start" letter-spacing="2.4" opacity="0.92">夏之绘 / NATSUE · 2025</text>
+  <text x="556" y="80" font-family="'Noto Sans CJK SC','Noto Sans SC','PingFang SC','Microsoft YaHei',Helvetica,Arial,sans-serif" font-size="13" font-weight="700" fill="#1F5D6B" text-anchor="end" letter-spacing="0" opacity="1">04</text>
+  
+<rect width="600" height="600" filter="url(#grain)" opacity="0.36" style="mix-blend-mode:soft-light"/>
+</svg>

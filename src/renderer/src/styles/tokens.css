@@ -1,0 +1,154 @@
+:root {
+  /* Windows 优先：Segoe UI Variable / 微软雅黑；其他平台回退到 Noto / PingFang */
+  --font-sans: "Segoe UI Variable Text", "Segoe UI", "Microsoft YaHei UI", "Microsoft YaHei",
+    "Noto Sans CJK SC", "Noto Sans SC", "PingFang SC", "HarmonyOS Sans SC", system-ui, sans-serif;
+  --font-display: "Source Han Serif SC", "Noto Serif CJK SC", "Noto Serif SC", "STZhongsong",
+    "Songti SC", "SimSun", "STSong", Georgia, "Times New Roman", serif;
+  --font-mono: "Cascadia Mono", Consolas, "SFMono-Regular", "JetBrains Mono", "Liberation Mono",
+    monospace;
+
+  --radius-xs: 8px;
+  --radius-sm: 12px;
+  --radius-md: 16px;
+  --radius-lg: 20px;
+  --radius-xl: 24px;
+  --radius-2xl: 28px;
+  --radius-3xl: 32px;
+  --radius-full: 999px;
+
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-emphasized: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
+  --dur-fast: 140ms;
+  --dur-med: 240ms;
+  --dur-slow: 420ms;
+
+  --rail-width: 88px;
+  --page-pad-x: clamp(22px, 3.2vw, 44px);
+  --dock-height: 84px;
+
+  --lyrics-bright: #fffaf0;
+  --lyrics-dim: rgba(255, 250, 240, 0.36);
+  --lyrics-word-dim: rgba(255, 250, 240, 0.44);
+}
+
+:root,
+[data-theme='light'] {
+  color-scheme: light;
+
+  --bg: #f6f3ec;
+  --surface: #f6f3ec;
+  --surface-dim: #ece8df;
+  --surface-bright: #fcfaf6;
+  --surface-container-lowest: #fdfbf7;
+  --surface-container-low: #f0ece4;
+  --surface-container: #eae5dc;
+  --surface-container-high: #e2dcd2;
+  --surface-container-highest: #d9d2c7;
+  --on-surface: #1d1c18;
+  --on-surface-variant: #625c52;
+  --outline: #8b8478;
+  --outline-variant: #d6cfc3;
+
+  --primary: #1e6a5a;
+  --on-primary: #ffffff;
+  --primary-container: #b6ebdd;
+  --on-primary-container: #063a31;
+  --primary-soft: #dff4ee;
+
+  --secondary: #855f2f;
+  --on-secondary: #ffffff;
+  --secondary-container: #f5ddbc;
+  --on-secondary-container: #3a2506;
+
+  --tertiary: #575a86;
+  --tertiary-container: #dedff8;
+  --on-tertiary-container: #1b1e45;
+
+  --error: #b3261e;
+  --on-error: #ffffff;
+  --error-container: #f9dedc;
+  --on-error-container: #410e0b;
+
+  --scrim: rgba(20, 18, 14, 0.42);
+  --dock-bg: rgba(253, 251, 247, 0.88);
+  --glass-bg: rgba(252, 250, 246, 0.72);
+  --glass-border: rgba(40, 33, 22, 0.08);
+  --hover-layer: rgba(30, 106, 90, 0.08);
+  --row-hover: #f0ece4;
+  --skeleton-base: #e6e1d8;
+  --skeleton-shine: #f2eee6;
+  --hero-bg: #123e35;
+  --hero-on: #f4efe4;
+  --hero-on-dim: rgba(244, 239, 228, 0.74);
+  --hero-line: rgba(244, 239, 228, 0.18);
+  --toast-bg: #2c2a25;
+  --toast-fg: #f8f4ec;
+  --like-color: #c24b3a;
+  --vinyl: #22211f;
+
+  --shadow-1: 0 1px 2px rgba(35, 29, 20, 0.05), 0 2px 8px rgba(35, 29, 20, 0.05);
+  --shadow-2: 0 2px 4px rgba(35, 29, 20, 0.06), 0 10px 24px -6px rgba(35, 29, 20, 0.12);
+  --shadow-3: 0 18px 44px -14px rgba(35, 29, 20, 0.25), 0 4px 12px rgba(35, 29, 20, 0.07);
+  --shadow-hero: 0 26px 50px -24px rgba(18, 62, 53, 0.55);
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+
+  --bg: #11120f;
+  --surface: #11120f;
+  --surface-dim: #0d0e0c;
+  --surface-bright: #373833;
+  --surface-container-lowest: #0c0d0b;
+  --surface-container-low: #191a17;
+  --surface-container: #1e1f1c;
+  --surface-container-high: #282925;
+  --surface-container-highest: #33342f;
+  --on-surface: #e9e4db;
+  --on-surface-variant: #c5bfb3;
+  --outline: #918b80;
+  --outline-variant: #46463f;
+
+  --primary: #93d9c5;
+  --on-primary: #03382e;
+  --primary-container: #0d4e42;
+  --on-primary-container: #b4efe0;
+  --primary-soft: #16302a;
+
+  --secondary: #ecc18d;
+  --on-secondary: #442d0d;
+  --secondary-container: #5f4423;
+  --on-secondary-container: #ffdcb5;
+
+  --tertiary: #bec2ff;
+  --tertiary-container: #34386b;
+  --on-tertiary-container: #e1e0ff;
+
+  --error: #ffb4ab;
+  --on-error: #690005;
+  --error-container: #8c1d18;
+  --on-error-container: #ffdad6;
+
+  --scrim: rgba(0, 0, 0, 0.62);
+  --dock-bg: rgba(28, 29, 26, 0.88);
+  --glass-bg: rgba(25, 26, 23, 0.72);
+  --glass-border: rgba(255, 255, 255, 0.09);
+  --hover-layer: rgba(147, 217, 197, 0.1);
+  --row-hover: #222320;
+  --skeleton-base: #262723;
+  --skeleton-shine: #30312c;
+  --hero-bg: #0d3a31;
+  --hero-on: #f3efe4;
+  --hero-on-dim: rgba(243, 239, 228, 0.72);
+  --hero-line: rgba(243, 239, 228, 0.16);
+  --toast-bg: #ece7dd;
+  --toast-fg: #23221e;
+  --like-color: #ff9f92;
+  --vinyl: #1a1917;
+
+  --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.35), 0 2px 8px rgba(0, 0, 0, 0.25);
+  --shadow-2: 0 2px 4px rgba(0, 0, 0, 0.35), 0 10px 24px -6px rgba(0, 0, 0, 0.42);
+  --shadow-3: 0 20px 48px -14px rgba(0, 0, 0, 0.65), 0 4px 12px rgba(0, 0, 0, 0.35);
+  --shadow-hero: 0 26px 50px -24px rgba(0, 0, 0, 0.6);
+}

@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" width="600" height="600">
+<defs>
+  <filter id="grain" x="0" y="0" width="100%" height="100%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.82" numOctaves="3" seed="11" stitchTiles="stitch" result="n"/>
+    <feColorMatrix in="n" type="saturate" values="0"/>
+  </filter>
+  <filter id="soft" x="-20%" y="-20%" width="140%" height="140%">
+    <feGaussianBlur stdDeviation="18"/>
+  </filter>
+</defs>
+<rect width="600" height="600" fill="#171B3D"/>
+
+  <g transform="rotate(-24 330 272)">
+    <ellipse cx="330" cy="272" rx="250" ry="118" fill="none" stroke="#8F95E8" stroke-width="1.5" opacity=".65"/>
+    <ellipse cx="330" cy="272" rx="190" ry="86" fill="none" stroke="#8F95E8" stroke-width="1.2" opacity=".42"/>
+    <ellipse cx="330" cy="272" rx="304" ry="150" fill="none" stroke="#F2C56B" stroke-width="1.2" opacity=".32" stroke-dasharray="3 8"/>
+  </g>
+  <circle cx="388" cy="250" r="72" fill="#F2C56B"/>
+  <circle cx="362" cy="232" r="72" fill="#1A1E43" opacity=".92"/>
+  <circle cx="388" cy="250" r="92" fill="none" stroke="#F2C56B" stroke-width="1" opacity=".35"/>
+  <circle cx="78" cy="92" r="2.4" fill="#ECE7DC" opacity="0.9"/><circle cx="140" cy="158" r="1.8" fill="#ECE7DC" opacity="0.7"/><circle cx="214" cy="86" r="2.8" fill="#ECE7DC" opacity="0.95"/><circle cx="268" cy="142" r="1.6" fill="#ECE7DC" opacity="0.6"/><circle cx="472" cy="96" r="2.2" fill="#ECE7DC" opacity="0.8"/><circle cx="530" cy="172" r="1.7" fill="#ECE7DC" opacity="0.65"/><circle cx="86" cy="318" r="2" fill="#ECE7DC" opacity="0.7"/><circle cx="504" cy="330" r="2.4" fill="#ECE7DC" opacity="0.8"/><circle cx="184" cy="258" r="1.5" fill="#ECE7DC" opacity="0.55"/><circle cx="442" cy="62" r="1.6" fill="#ECE7DC" opacity="0.6"/><circle cx="112" cy="214" r="2.6" fill="#ECE7DC" opacity="0.9"/>
+  <polyline points="78,132 140,108 206,148 258,120 312,166" fill="none" stroke="#ECE7DC" stroke-width="1" opacity=".45"/>
+  <circle cx="78" cy="132" r="4.5" fill="#ECE7DC"/><circle cx="140" cy="108" r="3" fill="#ECE7DC"/><circle cx="206" cy="148" r="3.6" fill="#ECE7DC"/><circle cx="258" cy="120" r="2.6" fill="#ECE7DC"/><circle cx="312" cy="166" r="4" fill="#ECE7DC"/>
+  <text x="48" y="72" font-family="'Noto Sans CJK SC','Noto Sans SC','PingFang SC','Microsoft YaHei',Helvetica,Arial,sans-serif" font-size="12" font-weight="600" fill="#ECE7DC" text-anchor="start" letter-spacing="5" opacity="0.7">SU WANQING</text>
+  <text x="46" y="462" font-family="'Noto Serif CJK SC','Noto Serif SC','Songti SC','SimSun',Georgia,serif" font-size="86" font-weight="700" fill="#ECE7DC" text-anchor="start" letter-spacing="4" opacity="1">夜航星图</text>
+  <text x="50" y="504" font-family="'Noto Sans CJK SC','Noto Sans SC','PingFang SC','Microsoft YaHei',Helvetica,Arial,sans-serif" font-size="13" font-weight="600" fill="#F2C56B" text-anchor="start" letter-spacing="4.2" opacity="1">NIGHT FLIGHT ATLAS</text>
+  <line x1="50" y1="524" x2="552" y2="524" stroke="#ECE7DC" stroke-width="1" opacity=".28"/>
+  <text x="50" y="552" font-family="'Noto Sans CJK SC','Noto Sans SC','PingFang SC','Microsoft YaHei',Helvetica,Arial,sans-serif" font-size="15" font-weight="500" fill="#ECE7DC" text-anchor="start" letter-spacing="2" opacity="0.82">苏晚晴 · 2025</text>
+  <text x="552" y="552" font-family="'Noto Sans CJK SC','Noto Sans SC','PingFang SC','Microsoft YaHei',Helvetica,Arial,sans-serif" font-size="12" font-weight="700" fill="#ECE7DC" text-anchor="end" letter-spacing="0" opacity="0.6">02</text>
+  
+<rect width="600" height="600" filter="url(#grain)" opacity="0.3" style="mix-blend-mode:soft-light"/>
+</svg>
