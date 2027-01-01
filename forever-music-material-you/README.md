@@ -26,10 +26,11 @@
 | 我喜欢的音乐仅在线 | 移除「本地 / 在线」切换，只保留在线喜欢列表；侧栏「我的歌单」移除本地 / 在线下拉；创建歌单只创建在线歌单；状态默认 `myPlaylistSource = "online"`、`likedPageTab = "online"`。 |
 | 去掉 AI 集成 | 从设置定义中删除 `aiIntegrationCategory`，设置侧栏不再出现「AI 集成」。 |
 | 去掉桌面歌词 | 删除「桌面歌词」设置分区与字体目标、快捷键 `window.toggleDesktopLyric`（主进程与渲染端定义 / 处理器）、托盘菜单项、播放栏按钮与启动恢复逻辑；主进程 `toggleDesktopLyricWindow` 仅关闭并返回 `false`，`window:isDesktopLyricOpen` 恒返回 `false`；引导页歌词说明去掉桌面歌词文案。 |
-| 关于页 | 贡献者改为本地静态 `liu7pro`（头像打包在应用内 `images/liu7pro.png`，离线可用）；分区标题为「创作者 / Creator」；隐藏「更新 / 更新通道」「特别致谢」「社区与资讯」「环境信息」区块；保留「检查更新」「打开日志」，新增「GitHub 仓库」按钮打开 `https://github.com/liu7pro/ForeverMusic`。 |
+| 关于页 | 贡献者改为本地静态 `liu7pro`（头像打包在应用内 `images/liu7pro.png`，离线可用）；分区标题为「创作者 / Creator」；隐藏「更新 / 更新通道」「特别致谢」「社区与资讯」「环境信息」区块；保留「检查更新」「打开日志」，新增「GitHub 仓库」按钮打开 `https://github.com/liu7pro/ForeverMusic`；更新检查仓库名修正为 `liu7pro/ForeverMusic`（原误写 `Forever Music` 导致 releases.atom 404）。 |
 | 去掉导入插件 | 删除插件管理页的 `pluginManage` 导入区块，仅保留已安装列表与插件市场入口；空状态提示改为「当前没有已安装的插件」。 |
 | 去掉 Orpheus 协议 | 删除设置项 `system.system.registerOrpheusProtocol`（Orpheus 协议唤起）；主进程启动与配置变更时强制 `setOrpheusProtocolRegistered(false)`。 |
 | 修复设置下拉框无法展开 | 不再用 `!important` 覆盖全屏设置弹窗的 `z-index`。弹窗内容与遮罩同用应用动态层级（如 302，内容为后绘制兄弟节点位于遮罩之上），设置内的 Select / 下拉浮层打开时获得更高层级（303），因此「界面语言」等下拉框可正常展开并点击选择。 |
+| 修复设置弹窗卡在加载中 | 设置弹窗通过 `defineAsyncComponent` + `Suspense` 懒加载 `SettingsContent`，其 `__vitePreload` 等待 3 个懒加载 CSS 的 `load` 事件且失败会抛错，异常时弹窗永久停在「加载中」。修复：① 重写 `__vitePreload` 的 CSS 预加载，先绑定 `load/error` 再插入 `<link>` 并加 4s 超时，预加载失败不阻断模块导入，模块导入失败自动重试 2 次；② `material-you.js` 在应用就绪后预热 3 个懒加载 CSS 与 `SettingsContent` 模块；③ 看门狗检测到设置弹窗仅显示「加载中」超过 3.5s 时自动关闭并通过 `window.api.system.openSettings()` 重新打开重试（每次最多一次）。 |
 | 配色方案改版 | 移除面板顶部「Material You」字样；「跟随应用主题色」改为「跟随歌曲封面主题色」，运行时优先从 `--s-cover-base` / `--s-cover` 读取歌曲封面颜色并按其色相生成整套 M3 色调；「屏幕取色」改为「自定义颜色」，点击打开系统 `<input type="color">` 取色器并持久化到 `localStorage` 的 `material-you:seed`；实时预览、十六进制色值与状态提示同步更新。 |
 | 默认启用下载 | 主进程、渲染端默认配置与设置定义中 `download.enabled` 默认值改为 `true`，运行时通过 Pinia 强制启用。 |
 | 关于页与全屏设置 | 设置弹窗为 `100vw × 100vh` 全屏：320px 导航栏（返回按钮、标题、药丸搜索框、药丸导航、底部 Forever Music 版本条）+ 最大宽度 920px 居中内容区 + 右上角旋转关闭按钮 + 整页打开 / 关闭动画；`:has(.w-70 nav)` 首帧兜底与微任务标记避免旧窗口闪现。 |
@@ -85,7 +86,7 @@ node forever-music-material-you/scripts/apply.mjs "C:\Users\wslaoliu7a\Desktop\W
 
 - 客户端：**Forever Music 1.2.1**（基于本地 1.2.1 客户端改造，Electron Windows x64）
 - 目录：`C:\Users\wslaoliu7a\Desktop\WorkSpace\ForeverMusic\ForeverMusic\ForeverMusic.exe`
-- `resources/app.asar`：19,229,538 字节，SHA-256 `00e6b80a1904f3e59e333dbc1a258688a67a67a004227f0d784c911d7af362a8`
+- `resources/app.asar`：19,232,394 字节，SHA-256 `193d503ac180c99674dee0457756c7b40e011e81e7edc72035d5acb985037eb8`
 - `ForeverMusic.exe`：SHA-256 `84010bba9feddeb49ed2eeef807a31d4e2c4dadc497f8262a4ed404a99990036`
 - 已实际启动验证（Electron CDP 实测）：
   - 「我喜欢的音乐」仅显示「在线」标签，无「本地」；侧栏无「本地歌单」；状态默认在线。
@@ -94,6 +95,7 @@ node forever-music-material-you/scripts/apply.mjs "C:\Users\wslaoliu7a\Desktop\W
   - 关于软件页可见文本为「关于软件 / Forever Music / v1.2.1 / 检查更新 / 打开日志 / GitHub 仓库 / 创作者 / liu7pro」，隐藏区块含「更新 / 特别致谢 / 社区与资讯 / 环境信息」。
   - 配色方案页无「Material You」字样，按钮为「跟随歌曲封面主题色」「自定义颜色」；自定义颜色 `#3366FF` 立即生效并写入 `material-you:seed`，跟随歌曲封面后清除种子并读取封面主色（实测封面粉色生成 `255 179 176` 主色）。
   - 全屏设置弹窗 `z-index: 302`，内部下拉浮层 `z-index: 303` 且位于弹窗之上；「界面语言」下拉正常展开显示「简体中文 / English」并可点击。
+  - 设置弹窗预热：启动后 `<head>` 中已注入 `SButton-g28x14Wt.css`、`SRadioGroup-p9VqzmQQ.css`、`chevron-left-DiXE_qpe.css`；实测点击「全局设置」约 0.9s 内进入全屏设置（含菜单点击与轮询），无「加载中」停留；更新检查日志不再请求 `Forever%20Music`，改为 `liu7pro/ForeverMusic`。
   - `download.enabled = true`、`layoutMode = "default"`、`registerOrpheusProtocol = false`、`myPlaylistSource = "online"`、`likedPageTab = "online"`。
   - 可见文本扫描无 SPlayer / imsyy 痕迹。
 - 图标：`out/renderer/icons/` 与 `resources/app.asar.unpacked/public/icons/` 下的 `favicon*`、`logo*`、`tray/tray*`、`uninstallerIcon.ico` 与 `public/appx` 下 68 张平铺图均已替换为 Forever Music 唱片圆环标志。
@@ -104,3 +106,4 @@ node forever-music-material-you/scripts/apply.mjs "C:\Users\wslaoliu7a\Desktop\W
   - `%APPDATA%\SPlayer-Next`（旧版用户数据 / 缓存）
   - 以管理员身份运行 `"C:\Program Files\SPlayer-Next\Uninstall SPlayer-Next.exe" /allusers /S` 可一并清理上述安装目录、卸载项与公共快捷方式。
 - 说明：`C:\Program Files\ForeverMusic` 为早期 ForeverMusic 1.0.0 安装副本（已为 ForeverMusic 品牌，非 SPlayer Next），公共桌面 / 开始菜单的 `ForeverMusic.lnk` 指向该副本；用户桌面与开始菜单的 `ForeverMusic.lnk` 已指向工作区最新版。上游代码许可保持 AGPL-3.0。
+
