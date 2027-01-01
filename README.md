@@ -8,7 +8,7 @@ ForeverMusic 是一个从零实现的第三方网易云音乐桌面客户端，�
 - 可替换：UI 只依赖 `MusicAdapter` 接口，可在设置里一键切换到自建的 **NeteaseCloudMusicApiEnhanced** 真实接口
 - 歌词是核心模块：解析、时间轴、请求降级与重试、同步滚动、逐字 / 逐行填充、翻译 / 罗马音、边界状态全部独立封装并有自动化测试
 
-> **本次更新（SPlayer Next 本体 Material You 换肤）**：除 ForeverMusic 客户端外，本轮还为已安装的 **SPlayer Next 1.2.1** 注入了一层独立实现的 Material You 主题（动态取色引擎、壁纸取色 FAB / Bottom Sheet、M3 色调表面 / 形状 / 导航抽屉 / 开关 / 悬浮播放 Dock 等），并已实际写入工作区 `SPlayer-Next/resources/app.asar`（原文件备份为 `app.asar.material-you.bak`）。源码、预览截图、应用与恢复脚本见 [`splayer-next-material-you/`](splayer-next-material-you/README.md)，详细说明见第 14 节。
+> **本次更新（Forever Music 改名 + Material You 界面完善）**：工作区客户端已完整改名为 **Forever Music**（目录/可执行文件/图标/元数据/界面/主进程可见文案全部替换，界面无原品牌痕迹）；配色方案移入全屏设置，关于页创作者改为 `liu7pro`，移除布局模式，完善全局动画并修复搜索框方框描边。主题源码、应用脚本、预览截图与变更清单见 [`forever-music-material-you/`](forever-music-material-you/README.md)，详细说明见第 14 节。
 
 ---
 
@@ -487,23 +487,28 @@ npm run test:lyrics
 
 ---
 
-## 14. SPlayer Next 本体 Material You 换肤（本次新增）
+## 14. Forever Music 改名与 Material You 界面完善（本次新增）
 
-本轮在既有 ForeverMusic 客户端之外，对工作区中的 **SPlayer Next 1.2.1 安装副本**（`SPlayer-Next/`）完成了 Material You 界面换肤：不修改主进程、播放、网络与数据库，仅向 `resources/app.asar` 注入独立实现的主题层，并保留完整恢复路径。
+工作区客户端已完整改造为 **Forever Music**：目录与可执行文件改名为 `Forever Music\Forever Music.exe`，用户数据迁移到 `%APPDATA%\Forever Music`，界面、启动页、图标、关于页、设置页、窗口标题、托盘、协议文案、歌词水印、桌面歌词 / 灵动岛 / 任务栏歌词兜底文案与主进程可见字符串全部替换，设置 15 个分类与首页 / 全屏播放器可见文本均不再出现旧品牌痕迹。
 
-| 交付物 | 位置 / 说明 |
+| 本次改动 | 说明 |
 | --- | --- |
-| 主题样式层 | [`splayer-next-material-you/theme/material-you.css`](splayer-next-material-you/theme/material-you.css)：M3 色调表面、形状系统、悬浮导航抽屉、M3 Search Bar、表达性 Hero 渐变、药丸按钮、Material 3 开关、悬浮底部 Dock、28px 弹窗、状态层 / 焦点环 / 排版 |
-| 动态取色引擎 | [`splayer-next-material-you/theme/material-you.js`](splayer-next-material-you/theme/material-you.js)：sRGB → CIELAB/LCH 色板生成，跟随 SPlayer 当前主题色 / 封面取色与浅深模式；提供 FAB + Bottom Sheet 壁纸取色（8 组种子色、跟随主题、`EyeDropper` 屏幕取色），持久化到 `localStorage` 键 `material-you:seed` |
-| 应用 / 恢复脚本 | [`splayer-next-material-you/scripts/apply.mjs`](splayer-next-material-you/scripts/apply.mjs)：纯 Node 无依赖，支持原地应用（自动备份 `app.asar.material-you.bak`）、`--output` 输出、`--restore` 恢复；重建 ASAR 时保留原条目 / `unpacked` / 链接并重算 SHA-256 `integrity` |
-| 文档与预览 | [`splayer-next-material-you/README.md`](splayer-next-material-you/README.md) 及 `splayer-next-material-you/docs/` 下 4 张实际运行截图（深色 / 浅色首页、壁纸取色面板、设置弹窗） |
-| 已应用的安装副本 | 工作区 `SPlayer-Next/resources/app.asar` 已替换为 Material You 版本（19,714,632 字节，SHA-256 `67c38f21eaa0b8006db4350a8b3645139c9096edb68287b76fc449e8435f1df3`）；原始文件备份为 `SPlayer-Next/resources/app.asar.material-you.bak`（19,678,931 字节，SHA-256 `80333f8566d3cb17c09100f293ebd1cf5782df9f3c2bfe1adbef9d6502fd5eba`） |
+| 配色移入设置 | 移除主界面悬浮配色 FAB 与 Bottom Sheet；在设置侧栏「外观设置」后新增「配色方案」页：8 组壁纸种子色、跟随应用主题色、`EyeDropper` 屏幕取色、实时预览与十六进制色值、状态提示；持久化键 `material-you:seed`。 |
+| 关于页创作者 | 贡献者改为本地静态的 `liu7pro`（头像打包离线可用），分区标题改为「创作者 / Creator」；隐藏「特别致谢」「社区与资讯」「环境信息」，保留应用卡、更新设置与创作者卡片。 |
+| 去掉布局模式 | 删除设置定义中的 `appearance.layoutMode`「布局模式」项；运行时通过 Pinia 强制 `layoutMode = "default"`，旧配置中的其他值不生效。 |
+| 完善动画 | 路由 `route-fade / slide / zoom` 改为 M3 强调缓动 + 位移/缩放；导航药丸弹入、Dock 上浮、卡片悬浮与图标旋转、弹窗/菜单缩放、全屏设置整页滑入/淡出、配色面板与色块选中动画、主题换色时表面与控件颜色平滑过渡；兼容 `data-reduced-motion` 与 `prefers-reduced-motion`。 |
+| 修复搜索框方框 | 去掉 `input:focus-visible` 方形 outline；命令面板与设置搜索框改为 999px 药丸 + `focus-within` 圆角主色焦点环，截图中的方框描边已消失。 |
+| 全屏设置 | 设置弹窗改为 100vw × 100vh 全屏：320px 导航栏（返回按钮、标题、药丸搜索框、药丸导航、Forever Music 版本条）+ 最大宽度 920px 居中内容区 + 右上角旋转关闭按钮 + 整页打开/关闭动画。 |
+| 图标与元数据 | `package.json` 改名 `forever-music` / `Forever Music` / `com.liu7pro.forevermusic` / 作者 `liu7pro`；`app-update.yml` 指向 `liu7pro/ForeverMusic`；`out/renderer/icons` 与解包 `public/icons` 下 favicon / logo / tray / uninstaller 图标替换为 Forever Music 标志。 |
 
-应用命令（先完全退出 SPlayer Next）：
+源码与预览截图见 [`forever-music-material-you/`](forever-music-material-you/README.md)：
 
-```bash
-node splayer-next-material-you/scripts/apply.mjs "C:\Users\wslaoliu7a\Desktop\WorkSpace\ForeverMusic\SPlayer-Next"
-node splayer-next-material-you/scripts/apply.mjs "C:\Users\wslaoliu7a\Desktop\WorkSpace\ForeverMusic\SPlayer-Next" --restore
-```
+| 首页 | 关于软件（全屏设置） |
+| --- | --- |
+| ![首页](forever-music-material-you/docs/preview-home.png) | ![关于](forever-music-material-you/docs/preview-settings-about.png) |
 
-已实际启动验证：冷启动加载主题、深色 / 浅色切换、跟随主题色与壁纸种子色切换、壁纸取色 Bottom Sheet、全局设置（Material 3 开关与卡片）、全屏播放器 / 评论 / 添加到歌单弹窗、侧栏导航、底部播放 Dock，以及 FAB 在弹窗 / 沉浸播放器下自动隐藏。`C:\Program Files\SPlayer-Next` 因当前进程无管理员权限未写入；如需更新系统级安装副本，请以管理员终端运行上述脚本，或直接运行工作区中的 `SPlayer-Next\SPlayer-Next.exe`。
+| 配色方案（设置内） | 绿色种子色 | 命令面板搜索框 |
+| --- | --- | --- |
+| ![配色](forever-music-material-you/docs/preview-palette.png) | ![绿色配色](forever-music-material-you/docs/preview-palette-green.png) | ![搜索](forever-music-material-you/docs/preview-search.png) |
+
+工作区路径：`C:\Users\wslaoliu7a\Desktop\WorkSpace\ForeverMusic\Forever Music\Forever Music.exe`；改造后 `resources/app.asar` 为 19,229,494 字节（SHA-256 `549997e62f6063c480bf6137c6f3716faafc58558f751e3e589a509947326754`），原始备份为 `resources/app.asar.material-you.bak`（SHA-256 `80333f8566d3cb17c09100f293ebd1cf5782df9f3c2bfe1adbef9d6502fd5eba`）。`C:\Program Files` 下的旧安装副本因无管理员权限未改动，请直接运行工作区中的 Forever Music。

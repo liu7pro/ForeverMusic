@@ -1,14 +1,14 @@
 #!/usr/bin/env node
 /**
- * Apply the Material You theme to an installed SPlayer Next.
+ * Apply the Material You theme to an installed Forever Music.
  *
  * Pure Node.js (>= 18), zero dependencies. Non-destructive: the original
  * app.asar is backed up next to itself as `app.asar.material-you.bak`.
  *
  * Usage:
- *   node splayer-next-material-you/scripts/apply.mjs "<SPlayer-Next folder or app.asar>"
- *   node splayer-next-material-you/scripts/apply.mjs "<path>" --output "<new app.asar>"
- *   node splayer-next-material-you/scripts/apply.mjs "<path>" --restore
+ *   node forever-music-material-you/scripts/apply.mjs "<Forever Music folder or app.asar>"
+ *   node forever-music-material-you/scripts/apply.mjs "<path>" --output "<new app.asar>"
+ *   node forever-music-material-you/scripts/apply.mjs "<path>" --restore
  *
  * The script only touches the renderer payload inside app.asar:
  *   - adds out/renderer/material-you.css
@@ -28,10 +28,10 @@ const BLOCK = 4 * 1024 * 1024;
 const BACKUP_SUFFIX = '.material-you.bak';
 
 function usage(code = 0) {
-  const text = `Material You theme applier for SPlayer Next
+  const text = `Material You theme applier for Forever Music
 
 Usage:
-  node splayer-next-material-you/scripts/apply.mjs "<SPlayer-Next folder or app.asar>" [options]
+  node forever-music-material-you/scripts/apply.mjs "<Forever Music folder or app.asar>" [options]
 
 Options:
   --output <path>   Write the themed app.asar to <path> instead of patching in place
@@ -39,9 +39,9 @@ Options:
   -h, --help        Show this help
 
 Examples:
-  node splayer-next-material-you/scripts/apply.mjs "C:\\Program Files\\SPlayer-Next"
-  node splayer-next-material-you/scripts/apply.mjs "C:\\Users\\me\\SPlayer-Next" --output "D:\\themed-app.asar"
-  node splayer-next-material-you/scripts/apply.mjs "C:\\Program Files\\SPlayer-Next" --restore
+  node forever-music-material-you/scripts/apply.mjs "C:\\Users\\wslaoliu7a\\Desktop\\WorkSpace\\ForeverMusic\\Forever Music"
+  node forever-music-material-you/scripts/apply.mjs "C:\\Users\\wslaoliu7a\\Desktop\\WorkSpace\\ForeverMusic\\Forever Music" --output "D:\\themed-app.asar"
+  node forever-music-material-you/scripts/apply.mjs "C:\\Users\\wslaoliu7a\\Desktop\\WorkSpace\\ForeverMusic\\Forever Music" --restore
 `;
   if (code === 0) console.log(text);
   else console.error(text);
@@ -81,7 +81,7 @@ function resolveAsar(target) {
   const candidates = [
     path.join(abs, 'resources', 'app.asar'),
     path.join(abs, 'app.asar'),
-    path.join(abs, 'SPlayer-Next', 'resources', 'app.asar'),
+    path.join(abs, 'Forever Music', 'resources', 'app.asar'),
   ];
   for (const c of candidates) {
     if (fs.existsSync(c)) return c;
@@ -136,7 +136,7 @@ function buildThemedArchive(archive, cssBuf, jsBuf) {
   const { buf: orig, header, dataStart } = archive;
   const outEntry = header?.files?.out;
   const renderer = outEntry?.files?.renderer?.files;
-  if (!renderer) throw new Error('asar 布局不符：缺少 out/renderer（可能不是 SPlayer Next 的 app.asar）');
+  if (!renderer) throw new Error('asar 布局不符：缺少 out/renderer（可能不是 Forever Music 的 app.asar）');
   const indexEntry = renderer['index.html'];
   if (!indexEntry || indexEntry.unpacked || indexEntry.offset == null) {
     throw new Error('asar 布局不符：out/renderer/index.html 不是打包文件');
@@ -253,7 +253,7 @@ function main() {
   }
   console.log((alreadyThemed ? '已更新' : '已应用') + ' Material You 主题: ' + asarPath);
   console.log(`  ${out.length} bytes · 原始备份: ${backupPath}`);
-  console.log('提示：请完全退出并重新启动 SPlayer Next 查看效果。');
+  console.log('提示：请完全退出并重新启动 Forever Music 查看效果。');
 }
 
 try {
