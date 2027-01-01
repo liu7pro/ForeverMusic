@@ -5,6 +5,8 @@ import type {
   ParsedLyrics,
   RawLyricPayload,
 } from './types';
+import { isLyricFlagEnabled } from './types';
+import { parseTtml } from './ttml';
 
 export const DEFAULT_LAST_LINE_MS = 5000;
 /** 主歌词与翻译 / 罗马音行的时间戳允许偏差（YRC 行首与翻译行首常有几毫秒到数百毫秒差异） */
@@ -42,11 +44,17 @@ interface AuxLine {
 }
 
 const INSTRUMENTAL_MARKERS: RegExp[] = [
-  /^纯音乐[，,。.！!\s]*(请欣赏)?[。.!！]?$/i,
-  /^请欣赏[。.!！]?$/,
-  /^instrumental(\s+music)?$/i,
+  /^纯音乐[，,。.！!\s]*(请(您)?欣赏)?[。.!！]?$/i,
+  /^(此歌曲为|本歌曲为)?没有填词的纯音乐[，,。.！!\s]*(请(您)?欣赏)?[。.!！]?$/i,
+  /^请(您)?欣赏[。.!！]?$/,
+  /^instrumental(\s+music)?[。.!！]?$/i,
 ];
-const EMPTY_MARKERS: RegExp[] = [/^暂无歌词$/, /^无歌词$/, /^没有歌词$/, /^暂无歌词[，,。.\s]*$/];
+const EMPTY_MARKERS: RegExp[] = [
+  /^(暂无|没有|无)歌词[，,。.！!\s]*(请欣赏)?[。.!！]?$/i,
+  /^该歌曲暂无歌词[，,。.！!\s]*$/,
+  /^歌词暂缺[。.!！]?$/,
+  /^(暂无|没有)歌词信息[，,。.\s]*$/i,
+];
 
 const NAMED_ENTITIES: Record<string, string> = {
   amp: '&',
@@ -461,7 +469,7 @@ function mergeAuxiliary(
     if (bestIndex >= 0 && bestDiff <= toleranceMs) {
       used.add(bestIndex);
       const text = aux[bestIndex].text;
-      if (text && text !== line.text) {
+      if (text && text !== line.text && !line[field]) {
         line[field] = text;
         filled = true;
       }
@@ -603,8 +611,9 @@ function emptyResult(
  * 歌词总解析入口：将网易云 /lyric/new 或 /lyric 返回的原始结构统一为 ParsedLyrics。
  * 永不抛出异常；异常输入会降级为空歌词并写入 warnings。
  *
- * 优先级：YRC（逐字） → QRC（逐字） → 增强 LRC（逐字） → 标准 LRC（逐行）
- * 翻译 / 罗马音会优先使用 tlyric / romalrc，缺失时回退 ytlrc / yromalrc。
+ * 优先级：YRC（逐字） → QRC（逐字） → TTML（逐字 / 逐行） → 增强 LRC（逐字） → 标准 LRC（逐行） → klyric 兜底。
+ * 翻译 / 罗马音与 SPlayer-Next 一致：优先 ytlrc / yromalrc（时间戳更贴合逐字行边界），
+ * 缺失时再回退 tlyric / romalrc；TTML 行内嵌的翻译 / 罗马音优先保留。
  * 偏移约定：[offset:N] 正值表示整体延后 N 毫秒（start = raw + N）。
  */
 export function parseLyrics(raw: RawLyricPayload | null | undefined): ParsedLyrics {
@@ -620,14 +629,23 @@ export function parseLyrics(raw: RawLyricPayload | null | undefined): ParsedLyri
     }
   };
 
-  // 1. 选择主歌词格式
+  // 1. 选择主歌词格式：YRC（逐字）→ QRC（逐字）→ TTML → 增强/标准 LRC → klyric（最后备选）
   const yrcText = typeof raw.yrc?.lyric === 'string' ? raw.yrc.lyric : '';
   const qrcText = typeof raw.qrc?.lyric === 'string' ? raw.qrc.lyric : '';
+  const ttmlText =
+    typeof raw.ttml === 'string'
+      ? raw.ttml
+      : typeof raw.ttml?.lyric === 'string'
+        ? raw.ttml.lyric
+        : '';
   const lrcText = typeof raw.lrc?.lyric === 'string' ? raw.lrc.lyric : '';
-  const mainSources: Array<{ text: string; kind: 'yrc' | 'qrc' | 'lrc' }> = [
+  const klyricText = typeof raw.klyric?.lyric === 'string' ? raw.klyric.lyric : '';
+  const mainSources: Array<{ text: string; kind: 'yrc' | 'qrc' | 'ttml' | 'lrc' }> = [
     { text: yrcText, kind: 'yrc' },
     { text: qrcText, kind: 'qrc' },
+    { text: ttmlText, kind: 'ttml' },
     { text: lrcText, kind: 'lrc' },
+    { text: klyricText, kind: 'lrc' },
   ];
 
   let chosen: RawParseResult | null = null;
@@ -637,6 +655,23 @@ export function parseLyrics(raw: RawLyricPayload | null | undefined): ParsedLyri
       () => {
         if (source.kind === 'yrc') return parseYrcText(source.text);
         if (source.kind === 'qrc') return parseQrcText(source.text);
+        if (source.kind === 'ttml') {
+          const ttml = parseTtml(source.text);
+          if (ttml.warnings.length) warnings.push(...ttml.warnings);
+          const result: RawParseResult = {
+            lines: ttml.lines.map((line) => ({
+              ...line,
+              words: line.words ? line.words.map((word) => ({ ...word })) : undefined,
+            })),
+            meta: ttml.meta,
+            offset: 0,
+            plainLines: [],
+            hasWordTags: ttml.hasWordTiming,
+            format: 'ttml',
+            warnings: [],
+          };
+          return result;
+        }
         return parseLrcText(source.text, { allowEnhanced: true });
       },
       null as RawParseResult | null,
@@ -653,25 +688,41 @@ export function parseLyrics(raw: RawLyricPayload | null | undefined): ParsedLyri
 
   // 2. 没有时间轴内容：判定纯音乐 / 无歌词 / 纯文本
   if (!chosen || chosen.lines.length === 0) {
-    // 收集所有来源的纯文本行
+    // 收集所有主歌词来源中的纯文本行（无时间轴歌词）
     const plainCandidates: string[] = [];
-    if (lrcText.trim()) {
+    const collectPlain = (text: string, label: string) => {
+      if (!text.trim()) return;
       const parsed = safeParse(
-        () => parseLrcText(lrcText, { allowEnhanced: false }),
+        () => parseLrcText(text, { allowEnhanced: false }),
         null as RawParseResult | null,
         warnings,
-        'LRC 文本',
+        label,
       );
       if (parsed) {
         applyMeta(parsed.meta);
         plainCandidates.push(...parsed.plainLines);
       }
+    };
+    collectPlain(lrcText, 'LRC 文本');
+    collectPlain(klyricText, 'klyric 文本');
+
+    const hasAuxiliaryText = [
+      raw.tlyric?.lyric,
+      raw.ytlrc?.lyric,
+      raw.romalrc?.lyric,
+      raw.yromalrc?.lyric,
+    ].some((text) => typeof text === 'string' && text.trim().length > 0);
+    if (hasAuxiliaryText) {
+      warnings.push('仅发现翻译或罗马音歌词，缺少主歌词时间轴');
     }
+
     const plain = plainCandidates.map(cleanText).filter(Boolean);
     const nonEmptyPlain = plain.filter((t) => !isEmptyMarker(t));
     const nonMarkerPlain = nonEmptyPlain.filter((t) => !isInstrumentalMarker(t));
+    const pureMusicFlag = isLyricFlagEnabled(raw.pureMusic);
+    const noLyricFlag = isLyricFlagEnabled(raw.noLyric);
 
-    if (raw.pureMusic === true) {
+    if (pureMusicFlag) {
       return emptyResult('instrumental', 'none', meta, warnings);
     }
     if (nonMarkerPlain.length > 0) {
@@ -690,29 +741,40 @@ export function parseLyrics(raw: RawLyricPayload | null | undefined): ParsedLyri
     if (plain.some((t) => isInstrumentalMarker(t))) {
       return emptyResult('instrumental', 'none', meta, warnings);
     }
-    if (raw.noLyric === true || plain.length > 0) {
+    if (noLyricFlag || plain.length > 0) {
       return emptyResult('empty', 'none', meta, warnings);
     }
     return emptyResult('empty', 'none', meta, warnings);
   }
 
-  // 3. 统一偏移并整理主歌词行
+  // 3. 统一偏移并整理主歌词行：过滤“纯音乐，请欣赏 / 暂无歌词”等占位行
   const offset = chosen.offset;
-  const contentLines = chosen.lines.filter((line) => !isInstrumentalMarker(cleanText(line.text)));
+  const cleanedTimedLines = chosen.lines.map((line) => ({ ...line, text: cleanText(line.text) }));
+  const hasTimedInstrumentalMarker = cleanedTimedLines.some((line) => isInstrumentalMarker(line.text));
+  const hasTimedEmptyMarker = cleanedTimedLines.some((line) => isEmptyMarker(line.text));
+  const contentLines = cleanedTimedLines.filter(
+    (line) => !isInstrumentalMarker(line.text) && !isEmptyMarker(line.text) && line.text.length > 0,
+  );
   if (contentLines.length === 0) {
     applyMeta(chosen.meta);
-    return emptyResult('instrumental', 'none', meta, warnings);
+    if (hasTimedInstrumentalMarker || isLyricFlagEnabled(raw.pureMusic)) {
+      return emptyResult('instrumental', 'none', meta, warnings);
+    }
+    if (hasTimedEmptyMarker || isLyricFlagEnabled(raw.noLyric)) {
+      return emptyResult('empty', 'none', meta, warnings);
+    }
+    return emptyResult('empty', 'none', meta, warnings);
   }
   // 4. 合并翻译与罗马音（在应用 offset 前写入，对齐时统一加上主歌词 offset）
   const translationAux = pickAuxiliary(
-    typeof raw.tlyric?.lyric === 'string' ? raw.tlyric.lyric : undefined,
     typeof raw.ytlrc?.lyric === 'string' ? raw.ytlrc.lyric : undefined,
+    typeof raw.tlyric?.lyric === 'string' ? raw.tlyric.lyric : undefined,
     warnings,
     '翻译歌词',
   );
   const romajiAux = pickAuxiliary(
-    typeof raw.romalrc?.lyric === 'string' ? raw.romalrc.lyric : undefined,
     typeof raw.yromalrc?.lyric === 'string' ? raw.yromalrc.lyric : undefined,
+    typeof raw.romalrc?.lyric === 'string' ? raw.romalrc.lyric : undefined,
     warnings,
     '罗马音歌词',
   );

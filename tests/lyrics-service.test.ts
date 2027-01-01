@@ -284,3 +284,217 @@ test('没有可用数据源', async () => {
   if (result.ok) return;
   assert.equal(result.error.code, 'UNKNOWN');
 });
+
+test('多源优先级：按 priority 降序尝试，记录每个源的命中、耗时与未尝试状态', async () => {
+  let now = 100;
+  const order: string[] = [];
+  const providers: LyricsProvider[] = [
+    {
+      id: 'legacy',
+      label: '旧接口',
+      priority: 60,
+      kind: 'backup',
+      fetch: async () => {
+        order.push('legacy');
+        now += 5;
+        return okPayload('[00:01.00]legacy');
+      },
+    },
+    {
+      id: 'new',
+      label: '新接口',
+      priority: 100,
+      kind: 'primary',
+      fetch: async () => {
+        order.push('new');
+        now += 7;
+        throw new LyricsFetchError('UPSTREAM', 'word lyric not found', false, 404);
+      },
+    },
+    {
+      id: 'mirror',
+      label: '镜像源',
+      priority: 80,
+      kind: 'mirror',
+      fetch: async () => {
+        order.push('mirror');
+        now += 4;
+        return okPayload('[00:01.00]mirror');
+      },
+    },
+  ];
+  const result = await fetchLyrics('s-order', {
+    providers,
+    retries: 2,
+    retryDelayMs: 0,
+    now: () => now,
+  });
+  assert.equal(result.ok, true);
+  if (!result.ok) return;
+  assert.equal(result.providerId, 'mirror');
+  assert.equal(result.providerLabel, '镜像源');
+  assert.equal(result.degraded, true);
+  // 只尝试了高优先级的新接口与镜像源，低优先级旧接口不应被调用
+  assert.deepEqual(order, ['new', 'mirror']);
+  assert.equal(result.totalMs, 11);
+  assert.deepEqual(
+    result.attempts.map((a) => [a.providerId, a.providerLabel, a.kind, a.priority, a.attempt, a.ok, a.error?.code]),
+    [
+      ['new', '新接口', 'primary', 100, 1, false, 'UPSTREAM'],
+      ['mirror', '镜像源', 'mirror', 80, 1, true, undefined],
+    ],
+  );
+  assert.deepEqual(
+    result.providers.map((p) => [
+      p.providerId,
+      p.priority,
+      p.attempted,
+      p.hit,
+      p.empty,
+      p.attempts,
+      p.durationMs,
+      p.error?.code,
+    ]),
+    [
+      ['new', 100, true, false, false, 1, 7, 'UPSTREAM'],
+      ['mirror', 80, true, true, false, 1, 4, undefined],
+      ['legacy', 60, false, false, false, 0, 0, undefined],
+    ],
+  );
+});
+
+test('仅含翻译 / 罗马音的空壳响应会继续降级到备用源', async () => {
+  const auxOnly = provider('new', async () => ({
+    lrc: { lyric: '' },
+    tlyric: { lyric: '[00:01.00]只有翻译' },
+    romalrc: { lyric: '[00:01.00]romaji only' },
+  }));
+  const legacy = provider('legacy', async () => okPayload('[00:01.00]real lyric'));
+  const result = await fetchLyrics('s-aux-only', { providers: [auxOnly, legacy], retries: 1, retryDelayMs: 0 });
+  assert.equal(result.ok, true);
+  if (!result.ok) return;
+  assert.equal(result.providerId, 'legacy');
+  assert.equal(result.degraded, true);
+  assert.equal(result.attempts.length, 2);
+  assert.equal(result.attempts[0].empty, true);
+  assert.equal(result.attempts[0].ok, true);
+  assert.equal(result.providers[0].empty, true);
+  assert.equal(result.providers[0].hit, false);
+  assert.equal(result.providers[1].hit, true);
+  assert.equal(result.attempts[1].providerId, 'legacy');
+});
+
+test('业务码 404 视为不可重试失败并降级；业务码 5xx 触发重试', async () => {
+  let primary404Calls = 0;
+  const primary404 = provider('new', async () => {
+    primary404Calls += 1;
+    return { code: 404, msg: '歌词不存在', lrc: { lyric: '' } };
+  });
+  const legacy = provider('legacy', async () => okPayload('[00:01.00]fallback'));
+  const result404 = await fetchLyrics('s-code-404', {
+    providers: [primary404, legacy],
+    retries: 2,
+    retryDelayMs: 0,
+  });
+  assert.equal(result404.ok, true);
+  if (!result404.ok) return;
+  assert.equal(primary404Calls, 1);
+  assert.equal(result404.providerId, 'legacy');
+  assert.equal(result404.attempts.length, 2);
+  assert.equal(result404.attempts[0].error?.code, 'UPSTREAM');
+  assert.ok(result404.attempts[0].error?.message.includes('歌词不存在'));
+  assert.ok(result404.attempts[0].error?.message.includes('404'));
+
+  let primary503Calls = 0;
+  const primary503 = provider('new', async () => {
+    primary503Calls += 1;
+    return { code: 503, msg: '上游繁忙' };
+  });
+  const result503 = await fetchLyrics('s-code-503', {
+    providers: [primary503, legacy],
+    retries: 1,
+    retryDelayMs: 0,
+  });
+  assert.equal(result503.ok, true);
+  if (!result503.ok) return;
+  assert.equal(primary503Calls, 2);
+  assert.equal(result503.attempts.length, 3);
+  assert.deepEqual(result503.attempts.map((a) => a.error?.code), ['UPSTREAM', 'UPSTREAM', undefined]);
+  assert.equal(result503.providers[0].attempts, 2);
+  assert.equal(result503.providers[0].durationMs, result503.attempts[0].durationMs + result503.attempts[1].durationMs);
+  assert.equal(result503.providers[1].hit, true);
+  assert.equal(result503.providers[1].attempted, true);
+});
+
+test('单源 timeoutMs 覆盖全局超时；超时后降级成功并保留 TIMEOUT 诊断', async () => {
+  const slowPrimary: LyricsProvider = {
+    id: 'slow',
+    label: '慢主源',
+    priority: 100,
+    timeoutMs: 25,
+    fetch: () => new Promise<RawLyricPayload>(() => {}),
+  };
+  const legacy = provider('legacy', async () => okPayload('[00:01.00]backup'));
+  const started = Date.now();
+  const result = await fetchLyrics('s-provider-timeout', {
+    providers: [slowPrimary, legacy],
+    retries: 0,
+    timeoutMs: 10_000,
+    retryDelayMs: 0,
+  });
+  const wallMs = Date.now() - started;
+  assert.equal(result.ok, true);
+  if (!result.ok) return;
+  assert.ok(wallMs < 2_000, `应使用单源 timeoutMs=25 而不是全局 10000ms，实际 ${wallMs}ms`);
+  assert.equal(result.providerId, 'legacy');
+  assert.equal(result.degraded, true);
+  assert.equal(result.attempts[0].error?.code, 'TIMEOUT');
+  assert.equal(result.attempts[0].timedOut, true);
+  assert.equal(result.providers[0].error?.timedOut, true);
+});
+
+test('总预算 totalTimeoutMs：超时后不再尝试后续源并返回 TIMEOUT', async () => {
+  let now = 1_000;
+  let legacyCalls = 0;
+  const slowFailure = provider('new', async () => {
+    now += 120;
+    throw new LyricsFetchError('NETWORK', 'slow network', true);
+  });
+  const legacy = provider('legacy', async () => {
+    legacyCalls += 1;
+    return okPayload();
+  });
+  const result = await fetchLyrics('s-budget', {
+    providers: [slowFailure, legacy],
+    retries: 0,
+    totalTimeoutMs: 50,
+    retryDelayMs: 0,
+    now: () => now,
+  });
+  assert.equal(result.ok, false);
+  if (result.ok) return;
+  assert.equal(legacyCalls, 0);
+  assert.equal(result.error.code, 'TIMEOUT');
+  assert.ok(result.error.message.includes('总耗时超过 50 ms'));
+  assert.equal(result.attempts.length, 1);
+  assert.equal(result.providers[0].attempted, true);
+  assert.equal(result.providers[1].attempted, false);
+  assert.equal(result.totalMs, 120);
+});
+
+test('pureMusic 标记兼容数字 / 字符串形态，视为有效响应不再降级', async () => {
+  let legacyCalls = 0;
+  const primary = provider('new', async () => ({ pureMusic: 1 as unknown as boolean, lrc: { lyric: '' } }));
+  const legacy = provider('legacy', async () => {
+    legacyCalls += 1;
+    return okPayload();
+  });
+  const result = await fetchLyrics('s-pure-flag', { providers: [primary, legacy], retries: 0 });
+  assert.equal(result.ok, true);
+  if (!result.ok) return;
+  assert.equal(result.providerId, 'new');
+  assert.equal(result.degraded, false);
+  assert.equal(legacyCalls, 0);
+  assert.equal(result.providers.length, 2);
+  assert.equal(result.providers[1].attempted, false);
+});

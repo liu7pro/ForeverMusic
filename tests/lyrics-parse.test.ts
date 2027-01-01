@@ -210,3 +210,101 @@ test('实体解码、全角空格与异常脏数据不抛错', () => {
   assert.equal(parsed.lines[0].text, 'Tom & Jerry <3');
   assert.equal(parsed.lines[1].text, '你好');
 });
+
+test('时间轴占位行：纯音乐 / 暂无歌词标记不会被当成正式歌词行', () => {
+  const instrumental1 = parseLyrics({ lrc: { lyric: '[00:00.00]纯音乐，请欣赏' } });
+  assert.equal(instrumental1.kind, 'instrumental');
+  assert.equal(instrumental1.lines.length, 0);
+
+  const instrumental2 = parseLyrics({
+    lrc: { lyric: '[00:00.00]此歌曲为没有填词的纯音乐，请您欣赏' },
+  });
+  assert.equal(instrumental2.kind, 'instrumental');
+
+  const instrumental3 = parseLyrics({
+    lrc: { lyric: '' },
+    pureMusic: 1 as unknown as boolean,
+  });
+  assert.equal(instrumental3.kind, 'instrumental');
+
+  const empty1 = parseLyrics({ lrc: { lyric: '[00:00.00]暂无歌词' } });
+  assert.equal(empty1.kind, 'empty');
+  assert.equal(empty1.lines.length, 0);
+
+  const empty2 = parseLyrics({ lrc: { lyric: '[00:00.00]该歌曲暂无歌词' } });
+  assert.equal(empty2.kind, 'empty');
+
+  const empty3 = parseLyrics({ noLyric: 'true' as unknown as boolean });
+  assert.equal(empty3.kind, 'empty');
+
+  // 占位行混合正式歌词时：只移除占位行，正式歌词保留
+  const mixed = parseLyrics({
+    lrc: { lyric: '[00:00.00]纯音乐，请欣赏\n[00:10.00]真正的第一句' },
+  });
+  assert.equal(mixed.kind, 'synced');
+  assert.equal(mixed.lines.length, 1);
+  assert.equal(mixed.lines[0].text, '真正的第一句');
+});
+
+test('klyric 作为主歌词最后备选：有时间轴与纯文本两种形态', () => {
+  const synced = parseLyrics({
+    lrc: { lyric: '' },
+    klyric: { lyric: '[00:02.00]klyric 第一句\n[00:05.00]klyric 第二句' },
+    tlyric: { lyric: '[00:02.00]译文第一句' },
+  });
+  assert.equal(synced.kind, 'synced');
+  assert.equal(synced.format, 'lrc');
+  assert.equal(synced.lines.length, 2);
+  assert.equal(synced.lines[0].text, 'klyric 第一句');
+  assert.equal(synced.lines[0].translation, '译文第一句');
+  assert.equal(synced.hasTranslation, true);
+
+  const plain = parseLyrics({
+    lrc: { lyric: '' },
+    klyric: { lyric: 'klyric 无时间轴第一行\nklyric 无时间轴第二行' },
+  });
+  assert.equal(plain.kind, 'unsynced');
+  assert.equal(plain.plainText, 'klyric 无时间轴第一行\nklyric 无时间轴第二行');
+});
+
+test('仅翻译 / 罗马音、缺少主歌词时给出警告且不误判为同步歌词', () => {
+  const auxOnly = parseLyrics({
+    lrc: { lyric: '' },
+    tlyric: { lyric: '[00:01.00]只有翻译' },
+    romalrc: { lyric: '[00:01.00]only romaji' },
+  });
+  assert.equal(auxOnly.kind, 'empty');
+  assert.equal(auxOnly.lines.length, 0);
+  assert.equal(auxOnly.hasTranslation, false);
+  assert.equal(auxOnly.hasRomaji, false);
+  assert.ok(auxOnly.warnings.some((warning) => warning.includes('缺少主歌词')));
+
+  // 有主歌词时，ytlrc / yromalrc 只在 tlyric / romalrc 缺失或为空时回退
+  const fallback = parseLyrics({
+    lrc: { lyric: '[00:01.00]こんばんは\n[00:04.00]さようなら' },
+    tlyric: { lyric: '' },
+    ytlrc: { lyric: '[00:01.00]晚上好\n[00:04.00]再见' },
+    romalrc: { lyric: '' },
+    yromalrc: { lyric: '[00:01.00]konbanwa\n[00:04.00]sayounara' },
+  });
+  assert.equal(fallback.kind, 'synced');
+  assert.equal(fallback.hasTranslation, true);
+  assert.equal(fallback.hasRomaji, true);
+  assert.equal(fallback.lines[0].translation, '晚上好');
+  assert.equal(fallback.lines[1].romaji, 'sayounara');
+});
+
+test('翻译 / 罗马音多源优先级：同时存在时优先带时间戳的 ytlrc / yromalrc（对齐 SPlayer-Next）', () => {
+  const parsed = parseLyrics({
+    lrc: { lyric: '[00:01.00]Hello\n[00:04.00]World' },
+    tlyric: { lyric: '[00:01.00]普通翻译' },
+    ytlrc: { lyric: '[00:01.00]逐字翻译' },
+    romalrc: { lyric: '[00:01.00]roma' },
+    yromalrc: { lyric: '[00:01.00]yroma' },
+  });
+  assert.equal(parsed.kind, 'synced');
+  assert.equal(parsed.lines[0].translation, '逐字翻译');
+  assert.equal(parsed.lines[0].romaji, 'yroma');
+  assert.equal(parsed.hasTranslation, true);
+  assert.equal(parsed.hasRomaji, true);
+});
