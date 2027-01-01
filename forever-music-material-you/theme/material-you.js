@@ -655,6 +655,77 @@
     });
   }
 
+  /* ---------- warm up the lazily loaded settings dialog ---------- */
+  var settingsWarmed = false;
+  function warmSettings() {
+    if (settingsWarmed) return;
+    settingsWarmed = true;
+    try {
+      var cssFiles = [
+        './assets/SButton-g28x14Wt.css',
+        './assets/SRadioGroup-p9VqzmQQ.css',
+        './assets/chevron-left-DiXE_qpe.css',
+      ];
+      for (var i = 0; i < cssFiles.length; i++) {
+        var href = new URL(cssFiles[i], location.href).href;
+        var links = document.getElementsByTagName('link');
+        var exists = false;
+        for (var j = 0; j < links.length; j++) {
+          if (links[j].rel === 'stylesheet' && links[j].href === href) {
+            exists = true;
+            break;
+          }
+        }
+        if (exists) continue;
+        var link = document.createElement('link');
+        link.rel = 'stylesheet';
+        link.href = href;
+        (document.head || root).appendChild(link);
+      }
+    } catch (e) {}
+    try {
+      import('./assets/SettingsContent-BI0riY25.js').catch(function () {});
+    } catch (e) {}
+  }
+
+  /* ---------- recover a settings dialog stuck on the loading fallback ---------- */
+  var settingsLoadingSince = 0;
+  var settingsLoadingRetried = false;
+  function watchSettingsLoading() {
+    var dialogs = document.querySelectorAll('[role="dialog"]');
+    var loading = null;
+    for (var i = 0; i < dialogs.length; i++) {
+      var d = dialogs[i];
+      if (d.getAttribute('data-fm-settings') === '1') continue;
+      if (d.querySelector('.w-70 nav')) continue;
+      if (!d.hasAttribute('data-dialog-content')) continue;
+      var txt = (d.textContent || '').replace(/\s+/g, ' ').trim();
+      if (/^(Dialog )?(加载中|Loading)$/i.test(txt)) {
+        loading = d;
+        break;
+      }
+    }
+    if (!loading) {
+      settingsLoadingSince = 0;
+      settingsLoadingRetried = false;
+      return;
+    }
+    if (!settingsLoadingSince) {
+      settingsLoadingSince = Date.now();
+      return;
+    }
+    if (!settingsLoadingRetried && Date.now() - settingsLoadingSince > 3500) {
+      settingsLoadingRetried = true;
+      var closeBtn = loading.querySelector(':scope > button');
+      if (closeBtn) closeBtn.click();
+      setTimeout(function () {
+        try {
+          if (window.api && window.api.system && window.api.system.openSettings) window.api.system.openSettings();
+        } catch (e) {}
+      }, 350);
+    }
+  }
+
   /* ---------- boot ---------- */
   function boot() {
     apply();
@@ -679,6 +750,7 @@
         scheduleScan();
         setTimeout(forceLayoutDefault, 800);
         setTimeout(forceLayoutDefault, 2000);
+        setTimeout(warmSettings, 900);
         return;
       }
       setTimeout(waitForApp, 250);
@@ -686,6 +758,7 @@
     document.addEventListener('click', function () {
       setTimeout(forceLayoutDefault, 60);
     }, true);
+    setInterval(watchSettingsLoading, 1000);
   }
 
   window.__materialYou = {
