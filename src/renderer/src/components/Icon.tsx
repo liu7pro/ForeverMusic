@@ -53,8 +53,12 @@ export type IconName =
   | 'phone'
   | 'sun'
   | 'moon'
+  | 'monitor'
   | 'info'
-  | 'dragHandle';
+  | 'dragHandle'
+  | 'download'
+  | 'mail'
+  | 'message';
 
 const ICONS: Record<IconName, ReactNode> = {
   home: <path d="M4 10.7 12 4l8 6.7V19a1.5 1.5 0 0 1-1.5 1.5h-3.8v-5.6H9.3v5.6H5.5A1.5 1.5 0 0 1 4 19z" />,
@@ -321,6 +325,12 @@ const ICONS: Record<IconName, ReactNode> = {
     </>
   ),
   moon: <path d="M20 14.5A8.2 8.2 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z" />,
+  monitor: (
+    <>
+      <rect x="3" y="4.2" width="18" height="12" rx="2" />
+      <path d="M8.5 20h7M12 16.2V20" />
+    </>
+  ),
   info: (
     <>
       <circle cx="12" cy="12" r="8.8" />
@@ -336,6 +346,22 @@ const ICONS: Record<IconName, ReactNode> = {
       <circle cx="9" cy="17" r="1.5" fill="currentColor" stroke="none" />
       <circle cx="15" cy="17" r="1.5" fill="currentColor" stroke="none" />
     </>
+  ),
+  download: (
+    <>
+      <path d="M12 4v11" />
+      <path d="m7.5 10.8 4.5 4.4 4.5-4.4" />
+      <path d="M5 19.2h14" />
+    </>
+  ),
+  mail: (
+    <>
+      <rect x="3.5" y="5.5" width="17" height="13" rx="2.5" />
+      <path d="m4.5 7.5 7.5 5.6 7.5-5.6" />
+    </>
+  ),
+  message: (
+    <path d="M4.5 5.5h15a1 1 0 0 1 1 1v9.6a1 1 0 0 1-1 1H10l-4.4 3.1a.5.5 0 0 1-.8-.4v-2.7H4.5a1 1 0 0 1-1-1V6.5a1 1 0 0 1 1-1Z" />
   ),
 };
 

@@ -5,6 +5,7 @@ import {
   useMemo,
   useReducer,
   useRef,
+  useState,
   type ReactNode,
 } from 'react';
 
@@ -24,7 +25,23 @@ export interface UserProfile {
   loginAt: number;
 }
 
-export type ThemeMode = 'light' | 'dark';
+export type ThemeMode = 'light' | 'dark' | 'system';
+export type ResolvedTheme = 'light' | 'dark';
+
+function systemPrefersDark(): boolean {
+  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return false;
+  try {
+    return window.matchMedia('(prefers-color-scheme: dark)').matches;
+  } catch {
+    return false;
+  }
+}
+
+/** 将「跟随系统」解析为实际生效的明暗主题 */
+export function resolveTheme(mode: ThemeMode): ResolvedTheme {
+  if (mode === 'system') return systemPrefersDark() ? 'dark' : 'light';
+  return mode;
+}
 
 export interface LibraryState {
   likedSongIds: string[];
@@ -185,7 +202,8 @@ function loadState(): LibraryState {
     const recentSearches = Array.isArray(parsed.recentSearches)
       ? parsed.recentSearches.filter((s): s is string => typeof s === 'string').slice(0, 8)
       : [];
-    const theme: ThemeMode = parsed.theme === 'dark' ? 'dark' : 'light';
+    const theme: ThemeMode =
+      parsed.theme === 'dark' || parsed.theme === 'system' ? parsed.theme : 'light';
     const user =
       parsed.user && typeof parsed.user === 'object' && typeof parsed.user.nickname === 'string'
         ? parsed.user
@@ -222,7 +240,7 @@ interface LibraryActions {
   addRecentSearch: (query: string) => void;
   removeRecentSearch: (query: string) => void;
   clearRecentSearches: () => void;
-  login: (nickname: string) => void;
+  login: (nickname: string, profile?: { id?: string; signature?: string }) => void;
   logout: () => void;
   setTheme: (theme: ThemeMode) => void;
   toggleTheme: () => void;
@@ -231,6 +249,8 @@ interface LibraryActions {
 interface LibraryContextValue {
   state: LibraryState;
   actions: LibraryActions;
+  /** 当前实际生效的明暗主题（「跟随系统」会随系统外观变化） */
+  resolvedTheme: ResolvedTheme;
 }
 
 const LibraryContext = createContext<LibraryContextValue | null>(null);
@@ -239,6 +259,25 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
   const [state, dispatch] = useReducer(reducer, undefined, loadState);
   const stateRef = useRef(state);
   stateRef.current = state;
+  const [systemTheme, setSystemTheme] = useState<ResolvedTheme>(() =>
+    systemPrefersDark() ? 'dark' : 'light',
+  );
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
+    const media = window.matchMedia('(prefers-color-scheme: dark)');
+    const onChange = () => setSystemTheme(media.matches ? 'dark' : 'light');
+    onChange();
+    if (typeof media.addEventListener === 'function') {
+      media.addEventListener('change', onChange);
+      return () => media.removeEventListener('change', onChange);
+    }
+    // 旧版 Chromium 兼容
+    media.addListener?.(onChange);
+    return () => media.removeListener?.(onChange);
+  }, []);
+
+  const resolvedTheme: ResolvedTheme = state.theme === 'system' ? systemTheme : state.theme;
 
   useEffect(() => {
     try {
@@ -249,9 +288,9 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
   }, [state]);
 
   useEffect(() => {
-    document.documentElement.dataset.theme = state.theme;
-    document.documentElement.style.colorScheme = state.theme;
-  }, [state.theme]);
+    document.documentElement.dataset.theme = resolvedTheme;
+    document.documentElement.style.colorScheme = resolvedTheme;
+  }, [resolvedTheme]);
 
   const actions = useMemo<LibraryActions>(() => {
     const current = () => stateRef.current;
@@ -306,14 +345,14 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
       addRecentSearch: (query) => dispatch({ type: 'addRecentSearch', query }),
       removeRecentSearch: (query) => dispatch({ type: 'removeRecentSearch', query }),
       clearRecentSearches: () => dispatch({ type: 'clearRecentSearches' }),
-      login: (nickname) => {
+      login: (nickname, profile) => {
         const name = nickname.trim() || '晚风拾音';
         dispatch({
           type: 'login',
           profile: {
-            id: 'fm-user',
+            id: profile?.id || 'fm-user',
             nickname: name,
-            signature: '把今晚，留给一首歌。',
+            signature: profile?.signature || '把今晚，留给一首歌。',
             loginAt: Date.now(),
           },
         });
@@ -321,11 +360,17 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
       logout: () => dispatch({ type: 'logout' }),
       setTheme: (theme) => dispatch({ type: 'setTheme', theme }),
       toggleTheme: () =>
-        dispatch({ type: 'setTheme', theme: current().theme === 'dark' ? 'light' : 'dark' }),
+        dispatch({
+          type: 'setTheme',
+          theme: resolveTheme(current().theme) === 'dark' ? 'light' : 'dark',
+        }),
     };
   }, []);
 
-  const value = useMemo<LibraryContextValue>(() => ({ state, actions }), [state, actions]);
+  const value = useMemo<LibraryContextValue>(
+    () => ({ state, actions, resolvedTheme }),
+    [state, actions, resolvedTheme],
+  );
 
   return <LibraryContext.Provider value={value}>{children}</LibraryContext.Provider>;
 }
