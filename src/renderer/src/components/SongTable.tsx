@@ -115,6 +115,14 @@ function SongRow({
             </span>
             <span className="song-artist">
               <Highlighted text={artistNames(song.artists)} query={query} />
+              {song.sourceLabel && (
+                <span
+                  className={cx('source-chip', song.simulated && 'is-simulated')}
+                  title={song.simulated ? '模拟源内容（未接入真实平台接口）' : `来源：${song.sourceLabel}`}
+                >
+                  {song.sourceLabel}
+                </span>
+              )}
             </span>
           </span>
         </span>

@@ -89,6 +89,7 @@ function AddSongsDialog({ open, target, onClose }: AddSongsDialogProps) {
   const [error, setError] = useState<string | null>(null);
   const [keyword, setKeyword] = useState('');
   const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
     if (!open) return;
@@ -108,7 +109,7 @@ function AddSongsDialog({ open, target, onClose }: AddSongsDialogProps) {
     return () => {
       active = false;
     };
-  }, [open]);
+  }, [open, reloadKey]);
 
   const existing = useMemo(() => new Set(target?.songIds ?? []), [target?.songIds]);
 
@@ -229,7 +230,11 @@ function AddSongsDialog({ open, target, onClose }: AddSongsDialogProps) {
           {error && (
             <div className="add-songs-status add-songs-status--error" role="alert">
               <Icon name="cloudOff" size={20} />
-              {error}
+              <span>{error}</span>
+              <button type="button" className="btn btn--tonal btn--sm" onClick={() => setReloadKey((key) => key + 1)}>
+                <Icon name="refresh" size={15} />
+                重试
+              </button>
             </div>
           )}
           {songs && filtered.length === 0 && (
@@ -548,7 +553,20 @@ export function PlaylistPage({ playlistId }: PlaylistPageProps) {
           )}
         </div>
 
-        {isUser && loading && !songs.length && userPlaylist?.songIds.length ? (
+        {isUser && error ? (
+          <EmptyState
+            compact
+            icon="cloudOff"
+            title="歌单歌曲加载失败"
+            description={error}
+            action={
+              <button type="button" className="btn btn--filled" onClick={() => setReloadKey((key) => key + 1)}>
+                <Icon name="refresh" size={18} />
+                重新加载
+              </button>
+            }
+          />
+        ) : isUser && loading && !songs.length && userPlaylist?.songIds.length ? (
           <SongTableSkeleton rows={Math.min(5, userPlaylist.songIds.length)} />
         ) : (
           <SongTable

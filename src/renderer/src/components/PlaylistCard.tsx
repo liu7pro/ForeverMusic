@@ -4,7 +4,7 @@ import { getMusicAdapter } from '@/data/adapter';
 import { player } from '@/store/player';
 import { toast } from '@/lib/toast';
 import { navigate } from '@/lib/router';
-import { formatPlayCount } from '@/lib/format';
+import { cx, formatPlayCount } from '@/lib/format';
 import { Cover } from './Cover';
 import { Icon } from './Icon';
 
@@ -72,6 +72,14 @@ export function PlaylistCard({ playlist, subtitle, queueLabel }: PlaylistCardPro
         <span className="playlist-card-title">{playlist.name}</span>
         <span className="playlist-card-sub">
           {subtitle ?? `${playlist.songIds.length} 首 · ${playlist.tags.slice(0, 2).join(' / ') || '精选歌单'}`}
+          {playlist.sourceLabel && (
+            <span
+              className={cx('source-chip', playlist.simulated && 'is-simulated')}
+              title={playlist.simulated ? '模拟源内容（未接入真实平台接口）' : `来源：${playlist.sourceLabel}`}
+            >
+              {playlist.sourceLabel}
+            </span>
+          )}
         </span>
       </button>
     </article>

@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
 import { EmptyState } from '@/components/EmptyState';
 import { Icon } from '@/components/Icon';
 import { NavRail } from '@/components/NavRail';
@@ -7,7 +7,19 @@ import { PlayerDock } from '@/components/PlayerDock';
 import { TitleBar } from '@/components/TitleBar';
 import { ToastHost } from '@/components/ToastHost';
 import { getMusicAdapter } from '@/data/adapter';
-import { isImmersiveRoute, navigate, useRoute, type AppRoute } from '@/lib/router';
+import {
+  getNavigationMode,
+  goBack,
+  goForward,
+  isImmersiveRoute,
+  navigate,
+  recallScrollPosition,
+  rememberScrollPosition,
+  useRoute,
+  type AppRoute,
+} from '@/lib/router';
+import { toast } from '@/lib/toast';
+import { hydrateLyricsFromDisk } from '@/lib/mediaCache';
 import { FavoritesPage } from '@/pages/FavoritesPage';
 import { HomePage } from '@/pages/HomePage';
 import { LoginPage } from '@/pages/LoginPage';
@@ -18,6 +30,7 @@ import { QueuePage } from '@/pages/QueuePage';
 import { SearchPage } from '@/pages/SearchPage';
 import { LibraryProvider } from '@/store/library';
 import { player } from '@/store/player';
+import { getSettings, useSettings } from '@/store/settings';
 
 function renderRoute(route: AppRoute) {
   switch (route.name) {
@@ -60,10 +73,34 @@ function AppShell() {
   const route = useRoute();
   const scrollRef = useRef<HTMLDivElement>(null);
   const immersive = isImmersiveRoute(route.name);
+  const routeRef = useRef(route);
+  routeRef.current = route;
+  const settings = useSettings();
 
-  // 应用启动：通过当前数据源装载默认「每日精选」队列（不自动播放）
+  // 外观：减少动效设置（与系统 prefers-reduced-motion 叠加）
+  useEffect(() => {
+    document.documentElement.dataset.reduceMotion = settings.reduceMotion ? 'true' : 'false';
+  }, [settings.reduceMotion]);
+
+  // 系统：把「关闭窗口时最小化到托盘」同步给主进程
+  useEffect(() => {
+    const bridge = typeof window !== 'undefined' ? window.foreverMusic : undefined;
+    if (!bridge?.window?.setCloseToTray) return;
+    void bridge.window.setCloseToTray(settings.closeToTray).catch(() => {
+      // 主进程不可用时保持默认行为
+    });
+  }, [settings.closeToTray]);
+
+  const handleBack = () => {
+    const name = routeRef.current.name;
+    if (name === 'lyrics') goBack(player.getState().currentSong ? '/player' : '/home');
+    else goBack('/home');
+  };
+
+  // 应用启动：恢复磁盘歌词缓存并装载默认「每日精选」队列（不自动播放）
   useEffect(() => {
     let cancelled = false;
+    void hydrateLyricsFromDisk();
     const adapter = getMusicAdapter();
     (async () => {
       try {
@@ -73,7 +110,11 @@ function AppShell() {
         if (cancelled || !playlist) return;
         const songs = await adapter.getSongsByIds(playlist.songIds);
         if (cancelled) return;
-        player.replaceQueueIfEmpty(songs, 0, playlist.name);
+        if (getSettings().autoPlayOnStart && !player.getState().currentSong) {
+          player.playFromList(songs, 0, playlist.name);
+        } else {
+          player.replaceQueueIfEmpty(songs, 0, playlist.name);
+        }
       } catch {
         // 首页会呈现具体错误；队列保持为空，不阻塞其他页面
       }
@@ -83,26 +124,130 @@ function AppShell() {
     };
   }, []);
 
-  // 系统托盘菜单的播放指令（播放/暂停、上一首、下一首）
+  // 系统托盘菜单的播放指令（播放/暂停、上一首、下一首）与鼠标侧键 / 手势返回
   useEffect(() => {
     const bridge = typeof window !== 'undefined' ? window.foreverMusic : undefined;
-    if (!bridge?.player) return;
-    return bridge.player.onCommand((command) => {
+    if (!bridge) return;
+    const unsubPlayer = bridge.player?.onCommand((command) => {
       if (command === 'toggle') player.toggle();
       else if (command === 'next') player.next();
       else if (command === 'prev') player.prev();
     });
+    const unsubBack = bridge.navigation?.onBack(() => handleBack());
+    const unsubForward = bridge.navigation?.onForward(() => {
+      goForward('/home');
+    });
+    return () => {
+      unsubPlayer?.();
+      unsubBack?.();
+      unsubForward?.();
+    };
   }, []);
 
-  // 路由变化时回到内容区顶部（搜索 query 变化不重置）
+  // 真实音源不可用时，数据层自动退回内置演示数据，这里给出一次不打断操作的提示
   useEffect(() => {
-    scrollRef.current?.scrollTo({ top: 0, behavior: 'auto' });
-  }, [route.name, route.params.id]);
+    const onDemoFallback = (event: Event) => {
+      const detail = (event as CustomEvent<{ reason?: string }>).detail;
+      toast.info(
+        detail?.reason
+          ? `真实音源不可用，已切换到内置演示数据（${detail.reason}）`
+          : '真实音源不可用，已自动切换到内置演示数据',
+      );
+    };
+    window.addEventListener('forever-music:demo-fallback', onDemoFallback);
+    return () => window.removeEventListener('forever-music:demo-fallback', onDemoFallback);
+  }, []);
+
+  // 内容区滚动位置：普通跳转回到顶部；返回（按钮 / ESC / 标题栏 / 侧键手势）恢复进入前位置。
+  // 页面异步数据到达后高度会变化，因此恢复期间用 ResizeObserver 重试，直到达到目标位置或用户主动操作。
+  useLayoutEffect(() => {
+    if (immersive) return;
+    const el = scrollRef.current;
+    if (!el) return;
+    const key = route.fullPath;
+    const mode = getNavigationMode();
+    const shouldRestore = mode === 'back' || mode === 'history';
+    const target = shouldRestore ? recallScrollPosition(key) : 0;
+    let disposed = false;
+    let restoring = target > 0;
+    let observer: ResizeObserver | null = null;
+    let timer = 0;
+    let lastKnownTop = el.scrollTop;
+
+    const finishRestore = () => {
+      restoring = false;
+      observer?.disconnect();
+      observer = null;
+      if (timer) {
+        window.clearTimeout(timer);
+        timer = 0;
+      }
+      lastKnownTop = el.scrollTop;
+      rememberScrollPosition(key, lastKnownTop);
+    };
+
+    const applyTarget = () => {
+      if (disposed) return;
+      const max = Math.max(0, el.scrollHeight - el.clientHeight);
+      const next = Math.min(target, max);
+      if (Math.abs(el.scrollTop - next) > 0.5) el.scrollTop = next;
+      if (restoring && max >= target) finishRestore();
+    };
+
+    const onScroll = () => {
+      // 进入沉浸页时 shell 会被卸载，脱离文档后的 scrollTop 会被重置为 0，不能覆盖已记住的位置
+      if (!el.isConnected) return;
+      lastKnownTop = el.scrollTop;
+      if (!restoring) rememberScrollPosition(key, lastKnownTop);
+    };
+    const onUserIntent = () => {
+      if (restoring) finishRestore();
+    };
+
+    el.scrollTop = 0;
+    if (target > 0) {
+      applyTarget();
+      if (restoring) {
+        if (typeof ResizeObserver !== 'undefined') {
+          observer = new ResizeObserver(() => {
+            if (restoring) applyTarget();
+          });
+          if (el.firstElementChild) observer.observe(el.firstElementChild);
+          observer.observe(el);
+        }
+        timer = window.setTimeout(() => {
+          if (!restoring) return;
+          applyTarget();
+          if (restoring) finishRestore();
+        }, 2600);
+      }
+    } else {
+      rememberScrollPosition(key, 0);
+    }
+
+    el.addEventListener('scroll', onScroll, { passive: true });
+    el.addEventListener('wheel', onUserIntent, { passive: true });
+    el.addEventListener('touchstart', onUserIntent, { passive: true });
+    el.addEventListener('pointerdown', onUserIntent, { passive: true });
+    el.addEventListener('keydown', onUserIntent);
+
+    return () => {
+      disposed = true;
+      observer?.disconnect();
+      if (timer) window.clearTimeout(timer);
+      if (!restoring) rememberScrollPosition(key, lastKnownTop);
+      el.removeEventListener('scroll', onScroll);
+      el.removeEventListener('wheel', onUserIntent);
+      el.removeEventListener('touchstart', onUserIntent);
+      el.removeEventListener('pointerdown', onUserIntent);
+      el.removeEventListener('keydown', onUserIntent);
+    };
+  }, [immersive, route.fullPath]);
 
   if (immersive) {
     return (
       <div className="app-window app-window--immersive">
-        <TitleBar dark />
+        <TitleBar dark onBack={handleBack} />
         <div className="app-content">
           <div className="immersive-root" key={route.name}>
             {renderRoute(route)}
@@ -115,7 +260,7 @@ function AppShell() {
 
   return (
     <div className="app-window">
-      <TitleBar />
+      <TitleBar onBack={route.name === 'home' ? undefined : handleBack} />
       <div className="app-content">
         <div className="app-shell">
           <NavRail activeRoute={route.name} />

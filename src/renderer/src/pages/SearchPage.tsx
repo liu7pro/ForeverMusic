@@ -38,6 +38,14 @@ function ArtistCard({ artist, onOpen }: { artist: ArtistHit; onOpen: (artist: Ar
       <span className="artist-card-alias">{artist.alias ?? (artist.tags ?? []).slice(0, 2).join(' / ')}</span>
       <span className="artist-card-meta">
         {artist.songCount} 首歌曲 · {(artist.tags ?? []).slice(0, 2).join(' / ') || '歌手'}
+        {artist.sourceLabel && (
+          <span
+            className={cx('source-chip', artist.simulated && 'is-simulated')}
+            title={artist.simulated ? '模拟源内容（未接入真实平台接口）' : `来源：${artist.sourceLabel}`}
+          >
+            {artist.sourceLabel}
+          </span>
+        )}
       </span>
     </button>
   );
@@ -113,10 +121,12 @@ export function SearchPage() {
   // 页面级快捷键：/ 聚焦，Esc 清空
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.defaultPrevented) return;
       const target = event.target as HTMLElement | null;
       const typing =
         target &&
         (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable);
+      if (document.querySelector('.modal-layer, .sheet-layer')) return;
       if (!typing && event.key === '/') {
         event.preventDefault();
         inputRef.current?.focus();

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { HomeData, Song } from '@/data/types';
-import { getMusicAdapter } from '@/data/adapter';
+import { getAdapterConfig, getMusicAdapter } from '@/data/adapter';
 import { Cover } from '@/components/Cover';
 import { EmptyState } from '@/components/EmptyState';
 import { Icon } from '@/components/Icon';
@@ -49,11 +49,14 @@ export function HomePage() {
   // 快捷键：/ 或 Ctrl(⌘)+K 唤起搜索
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.defaultPrevented) return;
       const target = event.target as HTMLElement | null;
       const typing =
         target &&
         (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable);
       if (typing) return;
+      // 弹窗 / 侧栏打开时不抢占快捷键
+      if (document.querySelector('.modal-layer, .sheet-layer')) return;
       if (event.key === '/' || ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k')) {
         event.preventDefault();
         navigate('/search');
@@ -67,6 +70,9 @@ export function HomePage() {
   const dailyPlaylist = home?.dailyPlaylistId;
   const dailyCover = heroCovers[0];
   const dailySubCover = heroCovers[1];
+  const activeAdapter = getMusicAdapter();
+  const activeConfig = getAdapterConfig();
+  const demoFallback = Boolean(activeAdapter.demoFallbackActive);
 
   const handleHeroPlay = async () => {
     if (!banner || heroBusy) return;
@@ -145,7 +151,7 @@ export function HomePage() {
         </div>
       </header>
 
-      {!home || !banner ? (
+      {!home ? (
         <div className="home-skeleton" aria-busy="true" aria-label="正在加载推荐内容">
           <div className="skeleton-block home-skeleton-hero" />
           <div className="home-skeleton-cards">
@@ -159,6 +165,24 @@ export function HomePage() {
           </div>
           <SongTableSkeleton rows={4} />
         </div>
+      ) : !banner ? (
+        <EmptyState
+          icon="album"
+          title="暂无推荐内容"
+          description="当前数据源没有返回首页横幅与推荐位，可以重新加载或切换其他数据源。"
+          action={
+            <div className="empty-actions">
+              <button type="button" className="btn btn--tonal" onClick={() => overlays.openSettings()}>
+                <Icon name="settings" size={18} />
+                切换数据源
+              </button>
+              <button type="button" className="btn btn--filled" onClick={() => setReloadKey((key) => key + 1)}>
+                <Icon name="refresh" size={18} />
+                重新加载
+              </button>
+            </div>
+          }
+        />
       ) : (
         <>
           <section className="hero-card" aria-labelledby="hero-title">
@@ -284,15 +308,26 @@ export function HomePage() {
             <SongTable songs={home.newSongs} queueLabel="新歌速递" />
           </section>
 
-          <div className="demo-note">
-            <Icon name="info" size={16} />
-            <span>
-              当前使用<strong>本地演示数据源</strong>：{home.newSongs.length ? '26 首原创合成音轨、全套离线封面与逐字歌词。' : ''}
-            </span>
-            <button type="button" className="btn btn--text btn--sm" onClick={() => overlays.openSettings()}>
-              切换数据源
-            </button>
-          </div>
+          {(activeAdapter.isDemo || demoFallback) && (
+            <div className="demo-note">
+              <Icon name="info" size={16} />
+              <span>
+                {demoFallback ? (
+                  <>
+                    真实音源暂时不可用，当前已<strong>自动回退到内置演示数据</strong>：播放与歌词仍可使用。
+                  </>
+                ) : (
+                  <>
+                    当前使用<strong>本地演示数据源</strong>：26 首原创合成音轨、全套离线封面与逐字歌词。
+                  </>
+                )}
+                {activeConfig.kind !== 'mock' && !demoFallback ? '（演示数据）' : ''}
+              </span>
+              <button type="button" className="btn btn--text btn--sm" onClick={() => overlays.openSettings()}>
+                切换数据源
+              </button>
+            </div>
+          )}
         </>
       )}
     </div>
