@@ -16,20 +16,14 @@ import type { Song } from '@/data/types';
 import { useLibrary, type UserPlaylist } from '@/store/library';
 import { player } from '@/store/player';
 import { artistNames, cx } from '@/lib/format';
+import { downloadSongToDisk } from '@/lib/mediaCache';
 import { navigate, useRoute } from '@/lib/router';
 import { toast } from '@/lib/toast';
-import {
-  DEFAULT_API_BASE,
-  getAdapterConfig,
-  invalidateMusicAdapter,
-  saveAdapterConfig,
-  type AdapterKind,
-} from '@/data/adapter';
-import { clearLyricsCache } from '@/lyrics/useLyrics';
 import { Cover } from './Cover';
 import { Icon } from './Icon';
 import { Modal } from './Modal';
 import { QueueSheet } from './QueueSheet';
+import { SettingsDialog } from './SettingsDialog';
 
 interface SongMenuRemoveAction {
   label: string;
@@ -79,6 +73,7 @@ function SongMenuPopover({ request, onClose, onAddToPlaylist }: SongMenuPopoverP
   const { state, actions } = useLibrary();
   const menuRef = useRef<HTMLDivElement>(null);
   const [position, setPosition] = useState<{ left: number; top: number } | null>(null);
+  const [downloading, setDownloading] = useState(false);
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
 
@@ -111,7 +106,10 @@ function SongMenuPopover({ request, onClose, onAddToPlaylist }: SongMenuPopoverP
       onCloseRef.current();
     };
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') onCloseRef.current();
+      if (event.key !== 'Escape') return;
+      event.preventDefault();
+      event.stopPropagation();
+      onCloseRef.current();
     };
     const handleDismiss = () => onCloseRef.current();
     document.addEventListener('pointerdown', handlePointerDown, true);
@@ -156,6 +154,19 @@ function SongMenuPopover({ request, onClose, onAddToPlaylist }: SongMenuPopoverP
   const handleAddToPlaylist = () => {
     close();
     onAddToPlaylist([song.id]);
+  };
+  const handleDownload = async () => {
+    if (downloading) return;
+    setDownloading(true);
+    toast.info(`开始下载：${song.name}`);
+    const result = await downloadSongToDisk(song);
+    setDownloading(false);
+    if (result.ok) {
+      toast.success(`已下载：${result.path ?? song.name}`);
+    } else {
+      toast.error(`下载失败：${result.error ?? '未知错误'}`);
+    }
+    close();
   };
   const handleRemove = () => {
     if (removeFromPlaylistId) {
@@ -202,6 +213,16 @@ function SongMenuPopover({ request, onClose, onAddToPlaylist }: SongMenuPopoverP
       <button type="button" role="menuitem" className="song-menu-item" onClick={handleAddToPlaylist}>
         <Icon name="playlistAdd" size={19} />
         <span>添加到歌单…</span>
+      </button>
+      <button
+        type="button"
+        role="menuitem"
+        className="song-menu-item"
+        onClick={() => void handleDownload()}
+        disabled={downloading}
+      >
+        <Icon name={downloading ? 'refresh' : 'download'} size={19} className={downloading ? 'spin' : undefined} />
+        <span>{downloading ? '正在下载…' : '下载到本地'}</span>
       </button>
       {(removeFromPlaylistId || removeAction) && (
         <>
@@ -561,217 +582,6 @@ function AddToPlaylistDialog({ targetIds, onClose }: AddToPlaylistDialogProps) {
             );
           })}
         </div>
-      </div>
-    </Modal>
-  );
-}
-
-// ---------------------------------------------------------------------------
-// 设置：数据源切换（mock / 网易云 API）与外观
-// ---------------------------------------------------------------------------
-interface SettingsDialogProps {
-  open: boolean;
-  onClose: () => void;
-}
-
-function SettingsDialog({ open, onClose }: SettingsDialogProps) {
-  const { state, actions } = useLibrary();
-  const [kind, setKind] = useState<AdapterKind>('mock');
-  const [apiBase, setApiBase] = useState(DEFAULT_API_BASE);
-  const [theme, setTheme] = useState(state.theme);
-  const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (!open) return;
-    const config = getAdapterConfig();
-    setKind(config.kind);
-    setApiBase(config.apiBase);
-    setTheme(state.theme);
-    setError(null);
-    // 只在打开时同步一次，避免切换外观时重置表单
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open]);
-
-  const handleSave = () => {
-    const original = getAdapterConfig();
-    const normalizedBase = apiBase.trim().replace(/\/+$/, '') || DEFAULT_API_BASE;
-    if (kind === 'netease') {
-      try {
-        const parsed = new URL(normalizedBase);
-        if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
-          setError('API 地址需要以 http:// 或 https:// 开头');
-          return;
-        }
-      } catch {
-        setError('API 地址格式不正确，例如 http://127.0.0.1:3000');
-        return;
-      }
-    }
-    const adapterChanged = kind !== original.kind || (kind === 'netease' && normalizedBase !== original.apiBase);
-    if (theme !== state.theme) actions.setTheme(theme);
-    if (adapterChanged) {
-      saveAdapterConfig({ kind, apiBase: normalizedBase });
-      invalidateMusicAdapter();
-      clearLyricsCache();
-      onClose();
-      toast.info('数据源已更新，正在重新载入 ForeverMusic…');
-      window.setTimeout(() => window.location.reload(), 450);
-      return;
-    }
-    onClose();
-    toast.success(theme !== state.theme ? '设置已更新' : '设置没有变化');
-  };
-
-  const bridge = typeof window !== 'undefined' ? window.foreverMusic : undefined;
-  const runtimeLabel = bridge
-    ? `Electron ${bridge.versions.electron} · ${bridge.platform}`
-    : '浏览器预览模式（开发调试）';
-
-  return (
-    <Modal
-      open={open}
-      onClose={onClose}
-      title="设置"
-      description="选择音乐数据源与界面外观。所有偏好仅保存在本机。"
-      size="md"
-      footer={
-        <>
-          <button type="button" className="btn btn--text" onClick={onClose}>
-            取消
-          </button>
-          <button type="button" className="btn btn--filled" onClick={handleSave}>
-            保存并应用
-          </button>
-        </>
-      }
-    >
-      <div className="settings-stack">
-        <section className="settings-section">
-          <h3 className="settings-heading">数据源</h3>
-          <p className="settings-hint">
-            UI 与歌词模块只依赖 MusicAdapter 接口，可随时替换为真实音源。切换数据源会自动重新载入应用。
-          </p>
-          <div className="adapter-options" role="radiogroup" aria-label="音乐数据源">
-            <button
-              type="button"
-              role="radio"
-              aria-checked={kind === 'mock'}
-              className={cx('adapter-card', kind === 'mock' && 'is-selected')}
-              onClick={() => {
-                setKind('mock');
-                setError(null);
-              }}
-            >
-              <span className="adapter-card-icon" aria-hidden="true">
-                <Icon name="album" size={22} />
-              </span>
-              <span className="adapter-card-text">
-                <strong>
-                  本地演示数据
-                  <span className="adapter-tag">Mock Adapter</span>
-                </strong>
-                <span>内置 26 首原创演示音轨、全部封面与逐字歌词，完全离线可用，开箱即用。</span>
-              </span>
-              <span className="adapter-radio" aria-hidden="true">
-                {kind === 'mock' && <span />}
-              </span>
-            </button>
-            <button
-              type="button"
-              role="radio"
-              aria-checked={kind === 'netease'}
-              className={cx('adapter-card', kind === 'netease' && 'is-selected')}
-              onClick={() => {
-                setKind('netease');
-                setError(null);
-              }}
-            >
-              <span className="adapter-card-icon adapter-card-icon--cloud" aria-hidden="true">
-                <Icon name="headphones" size={22} />
-              </span>
-              <span className="adapter-card-text">
-                <strong>
-                  网易云 API Enhanced
-                  <span className="adapter-tag">真实接口</span>
-                </strong>
-                <span>
-                  连接自建 NeteaseCloudMusicApiEnhanced 服务，支持搜索、歌单、播放地址与逐字歌词（/lyric/new → /lyric 自动降级）。
-                </span>
-              </span>
-              <span className="adapter-radio" aria-hidden="true">
-                {kind === 'netease' && <span />}
-              </span>
-            </button>
-          </div>
-          {kind === 'netease' && (
-            <label className="field settings-api-field">
-              <span className="field-label">API 服务地址</span>
-              <input
-                className={cx('text-field', error && 'has-error')}
-                type="url"
-                value={apiBase}
-                placeholder={DEFAULT_API_BASE}
-                autoComplete="off"
-                spellCheck={false}
-                onChange={(event) => {
-                  setApiBase(event.target.value);
-                  if (error) setError(null);
-                }}
-              />
-              <span className="field-foot">
-                <span className={cx('field-error', !error && 'is-placeholder')} role={error ? 'alert' : undefined}>
-                  {error ?? '默认 http://127.0.0.1:3000，需要自行部署并启动 API 服务'}
-                </span>
-              </span>
-            </label>
-          )}
-        </section>
-
-        <section className="settings-section">
-          <h3 className="settings-heading">外观</h3>
-          <div className="theme-options" role="radiogroup" aria-label="界面主题">
-            <button
-              type="button"
-              role="radio"
-              aria-checked={theme === 'light'}
-              className={cx('theme-option', theme === 'light' && 'is-selected')}
-              onClick={() => setTheme('light')}
-            >
-              <Icon name="sun" size={18} />
-              <span>浅色 · 晨间纸感</span>
-              {theme === 'light' && <Icon name="check" size={16} />}
-            </button>
-            <button
-              type="button"
-              role="radio"
-              aria-checked={theme === 'dark'}
-              className={cx('theme-option', theme === 'dark' && 'is-selected')}
-              onClick={() => setTheme('dark')}
-            >
-              <Icon name="moon" size={18} />
-              <span>深色 · 夜间氛围</span>
-              {theme === 'dark' && <Icon name="check" size={16} />}
-            </button>
-          </div>
-        </section>
-
-        <section className="settings-section settings-about">
-          <h3 className="settings-heading">关于 ForeverMusic</h3>
-          <dl className="about-list">
-            <div>
-              <dt>版本</dt>
-              <dd>1.0.0</dd>
-            </div>
-            <div>
-              <dt>运行环境</dt>
-              <dd>{runtimeLabel}</dd>
-            </div>
-            <div>
-              <dt>数据存储</dt>
-              <dd>收藏、歌单、登录状态与外观设置保存在本机 localStorage</dd>
-            </div>
-          </dl>
-        </section>
       </div>
     </Modal>
   );

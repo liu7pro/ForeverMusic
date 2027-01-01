@@ -1,10 +1,14 @@
 import { useEffect, useState } from 'react';
 import { cx } from '@/lib/format';
+import { useSettings } from '@/store/settings';
 import { BrandMark } from './BrandMark';
+import { Icon } from './Icon';
 
 interface TitleBarProps {
   /** 沉浸式播放 / 歌词页使用深色标题栏 */
   dark?: boolean;
+  /** 提供后在标题栏左侧渲染返回按钮（非首页 / 沉浸页） */
+  onBack?: () => void;
 }
 
 /**
@@ -13,9 +17,10 @@ interface TitleBarProps {
  * - 右侧为最小化、最大化（还原）、关闭三个原生语义按钮；
  * - 纯浏览器预览（无 preload 桥）时不渲染，避免出现无效控件。
  */
-export function TitleBar({ dark = false }: TitleBarProps) {
+export function TitleBar({ dark = false, onBack }: TitleBarProps) {
   const bridge = typeof window !== 'undefined' ? window.foreverMusic : undefined;
   const controls = bridge?.window;
+  const closeToTray = useSettings().closeToTray;
   const [maximized, setMaximized] = useState(false);
 
   useEffect(() => {
@@ -48,10 +53,21 @@ export function TitleBar({ dark = false }: TitleBarProps) {
     <header
       className={cx('titlebar', dark && 'titlebar--dark')}
       onDoubleClick={(event) => {
-        if ((event.target as HTMLElement).closest('.titlebar-controls')) return;
+        if ((event.target as HTMLElement).closest('.titlebar-controls, .titlebar-back')) return;
         handleToggleMaximize();
       }}
     >
+      {onBack && (
+        <button
+          type="button"
+          className="titlebar-back"
+          aria-label="返回上一页"
+          title="返回上一页"
+          onClick={onBack}
+        >
+          <Icon name="chevronLeft" size={17} />
+        </button>
+      )}
       <div className="titlebar-drag">
         <BrandMark size={20} variant={dark ? 'light' : 'default'} />
         <span className="titlebar-name">ForeverMusic</span>
@@ -90,8 +106,8 @@ export function TitleBar({ dark = false }: TitleBarProps) {
         <button
           type="button"
           className="titlebar-btn titlebar-btn--close"
-          aria-label="关闭到系统托盘"
-          title="关闭（最小化到托盘）"
+          aria-label={closeToTray ? '关闭到系统托盘' : '退出 ForeverMusic'}
+          title={closeToTray ? '关闭（最小化到托盘）' : '关闭并退出 ForeverMusic'}
           onClick={() => void controls.close()}
         >
           <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round">

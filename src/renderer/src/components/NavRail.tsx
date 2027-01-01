@@ -25,10 +25,10 @@ interface NavRailProps {
 
 /** Material 3 风格的导航轨：顶部品牌、中央目的地、底部设置与账号入口 */
 export function NavRail({ activeRoute }: NavRailProps) {
-  const { state, actions } = useLibrary();
+  const { state, actions, resolvedTheme } = useLibrary();
   const overlays = useOverlays();
   const user = state.user;
-  const isDark = state.theme === 'dark';
+  const isDark = resolvedTheme === 'dark';
 
   return (
     <nav className="nav-rail" aria-label="主导航">
