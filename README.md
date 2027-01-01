@@ -8,7 +8,7 @@ ForeverMusic 是一个从零实现的第三方网易云音乐桌面客户端，�
 - 可替换：UI 只依赖 `MusicAdapter` 接口，可在设置里一键切换到自建的 **NeteaseCloudMusicApiEnhanced** 真实接口
 - 歌词是核心模块：解析、时间轴、请求降级与重试、同步滚动、逐字 / 逐行填充、翻译 / 罗马音、边界状态全部独立封装并有自动化测试
 
-> **本次更新（Forever Music 改名 + Material You 界面完善）**：工作区客户端已完整改名为 **Forever Music**（目录/可执行文件/图标/元数据/界面/主进程可见文案全部替换，界面无原品牌痕迹）；配色方案移入全屏设置，关于页创作者改为 `liu7pro`，移除布局模式，完善全局动画并修复搜索框方框描边；移除灵动岛歌词，并修复点击设置时先闪出旧窗口的问题。主题源码、应用脚本、预览截图与变更清单见 [`forever-music-material-you/`](forever-music-material-you/README.md)，详细说明见第 14 节。
+> **本次更新（Forever Music 改名 + Material You 界面完善）**：工作区客户端已完整改名为 **Forever Music**（目录/可执行文件/图标/元数据/界面/主进程可见文案全部替换，界面无原品牌痕迹）；配色方案移入全屏设置，关于页创作者改为 `liu7pro`，移除布局模式，完善全局动画并修复搜索框方框描边；移除灵动岛歌词与桌面歌词、AI 集成、导入插件、更新渠道、Orpheus 协议开关；我喜欢的音乐与我的歌单仅保留在线；配色面板支持跟随歌曲封面主题色与自定义颜色；默认启用下载；修复全屏设置中下拉框无法展开的问题。主题源码、应用脚本、预览截图与变更清单见 [`forever-music-material-you/`](forever-music-material-you/README.md)，详细说明见第 14 节。
 
 ---
 
@@ -489,19 +489,22 @@ npm run test:lyrics
 
 ## 14. Forever Music 改名与 Material You 界面完善（本次新增）
 
-工作区客户端已完整改造为 **Forever Music**：目录与可执行文件改名为 `Forever Music\Forever Music.exe`，用户数据迁移到 `%APPDATA%\Forever Music`，界面、启动页、图标、关于页、设置页、窗口标题、托盘、协议文案、歌词水印、桌面歌词 / 灵动岛 / 任务栏歌词兜底文案与主进程可见字符串全部替换，设置 15 个分类与首页 / 全屏播放器可见文本均不再出现旧品牌痕迹。
+工作区客户端已完整改造为 **Forever Music**：目录与可执行文件改名为 `ForeverMusic\ForeverMusic.exe`，用户数据位于 `%APPDATA%\Forever Music`，界面、启动页、图标、关于页、设置页、窗口标题、托盘、协议文案、歌词水印与主进程可见字符串全部替换，设置分类与首页 / 全屏播放器可见文本均不再出现旧品牌痕迹。
 
 | 本次改动 | 说明 |
 | --- | --- |
-| 配色移入设置 | 移除主界面悬浮配色 FAB 与 Bottom Sheet；在设置侧栏「外观设置」后新增「配色方案」页：8 组壁纸种子色、跟随应用主题色、`EyeDropper` 屏幕取色、实时预览与十六进制色值、状态提示；持久化键 `material-you:seed`。 |
-| 关于页创作者 | 贡献者改为本地静态的 `liu7pro`（头像打包离线可用），分区标题改为「创作者 / Creator」；隐藏「特别致谢」「社区与资讯」「环境信息」，保留应用卡、更新设置与创作者卡片。 |
+| 改名与元数据 | 目录 / 可执行文件为 `ForeverMusic\ForeverMusic.exe`；使用 `rcedit` 将文件版本信息改写为 `ForeverMusic` / `liu7pro` 并替换为 Forever Music 图标，资源管理器中不再显示 SPlayer Next / imsyy；`package.json` 为 `forever-music` / `Forever Music` / `com.liu7pro.forevermusic`，`app-update.yml` 指向 `liu7pro/ForeverMusic`；`appx` 平铺图标 68 张全部替换为 Forever Music 唱片标志。 |
+| 配色移入设置 | 移除主界面悬浮配色 FAB 与 Bottom Sheet；在设置侧栏「外观设置」后新增「配色方案」页：8 组壁纸种子色、**跟随歌曲封面主题色**（读取歌曲封面主色相生成整套 M3 色调）、**自定义颜色**（系统取色器，持久化到 `material-you:seed`）、实时预览与十六进制色值、状态提示；移除面板顶部「Material You」字样。 |
+| 关于页 | 贡献者改为本地静态的 `liu7pro`；分区标题为「创作者 / Creator」；隐藏「更新 / 更新通道」「特别致谢」「社区与资讯」「环境信息」区块，保留「检查更新」「打开日志」并新增「GitHub 仓库」按钮（打开 `https://github.com/liu7pro/ForeverMusic`）。 |
 | 去掉布局模式 | 删除设置定义中的 `appearance.layoutMode`「布局模式」项；运行时通过 Pinia 强制 `layoutMode = "default"`，旧配置中的其他值不生效。 |
 | 完善动画 | 路由 `route-fade / slide / zoom` 改为 M3 强调缓动 + 位移/缩放；导航药丸弹入、Dock 上浮、卡片悬浮与图标旋转、弹窗/菜单缩放、全屏设置整页滑入/淡出、配色面板与色块选中动画、主题换色时表面与控件颜色平滑过渡；兼容 `data-reduced-motion` 与 `prefers-reduced-motion`。 |
-| 修复搜索框方框 | 去掉 `input:focus-visible` 方形 outline；命令面板与设置搜索框改为 999px 药丸 + `focus-within` 圆角主色焦点环，截图中的方框描边已消失。 |
-| 全屏设置 | 设置弹窗改为 100vw × 100vh 全屏：320px 导航栏（返回按钮、标题、药丸搜索框、药丸导航、Forever Music 版本条）+ 最大宽度 920px 居中内容区 + 右上角旋转关闭按钮 + 整页打开/关闭动画。 |
-| 移除灵动岛歌词 | 删除设置中的「灵动岛歌词」分区与字体配置目标，移除托盘菜单「开启/关闭灵动岛」、快捷键「切换灵动岛」及主进程启动恢复逻辑；主进程关闭灵动岛开关（IPC 恒返回关闭），旧配置即使记录过打开也不会再弹出窗口；引导页歌词说明同步去掉灵动岛文案。 |
-| 修复设置弹窗闪烁 | 通过 `:has(.w-70 nav)` 在设置弹窗插入首帧即套用全屏样式，并在 MutationObserver 微任务中同步标记 `data-fm-settings`（早于浏览器绘制）；实测首帧即为 1280×800 全屏动画态、圆角 0、无旧居中弹窗闪现。 |
-| 图标与元数据 | `package.json` 改名 `forever-music` / `Forever Music` / `com.liu7pro.forevermusic` / 作者 `liu7pro`；`app-update.yml` 指向 `liu7pro/ForeverMusic`；`out/renderer/icons` 与解包 `public/icons` 下 favicon / logo / tray / uninstaller 图标替换为 Forever Music 标志。 |
+| 修复搜索框方框 | 去掉 `input:focus-visible` 方形 outline；命令面板与设置搜索框改为 999px 药丸 + `focus-within` 圆角主色焦点环。 |
+| 全屏设置 | 设置弹窗改为 100vw × 100vh 全屏：320px 导航栏（返回按钮、标题、药丸搜索框、药丸导航、Forever Music 版本条）+ 最大宽度 920px 居中内容区 + 右上角旋转关闭按钮 + 整页打开/关闭动画；通过 `:has(.w-70 nav)` 首帧兜底与微任务标记消除旧窗口闪现。 |
+| 修复下拉框无法展开 | 不再用 `!important` 覆盖设置弹窗 `z-index`（原 1000 盖住弹窗浮层，或 300 被遮罩 302 盖住导致点击穿透）。保留应用动态层级：弹窗内容与遮罩同为 302（内容在后绘制），内部 Select 浮层获得 303，位于弹窗之上，界面语言等下拉框可正常展开并点击。 |
+| 仅在线内容 | 「我喜欢的音乐」只保留「在线」标签页；侧栏「我的歌单」移除本地/在线下拉；创建歌单只创建在线歌单；状态默认 `myPlaylistSource = "online"`、`likedPageTab = "online"`。 |
+| 移除不需要的功能 | 删除「AI 集成」设置分类；删除「桌面歌词」设置分区、字体目标、快捷键、托盘项、播放栏按钮与启动恢复逻辑（主进程开关恒关闭）；删除「导入插件」区块；删除「Orpheus 协议」开关并禁用协议注册；引导页歌词说明去掉桌面歌词文案。 |
+| 默认启用下载 | 主进程、渲染端默认配置与设置定义中 `download.enabled` 默认值均为 `true`，运行时强制启用。 |
+| 品牌痕迹清理 | 移除原 `app.asar` 备份文件与旧版 SPlayer Next 平铺图标；清理当前用户注册表 Start 磁贴缓存与旧版用户快捷方式；旧安装目录 `C:\Program Files\SPlayer-Next`、系统卸载项及公共桌面/开始菜单快捷方式因需要管理员权限，已在 README 中列出清理方式。 |
 
 源码与预览截图见 [`forever-music-material-you/`](forever-music-material-you/README.md)：
 
@@ -513,4 +516,5 @@ npm run test:lyrics
 | --- | --- | --- |
 | ![配色](forever-music-material-you/docs/preview-palette.png) | ![绿色配色](forever-music-material-you/docs/preview-palette-green.png) | ![搜索](forever-music-material-you/docs/preview-search.png) |
 
-工作区路径：`C:\Users\wslaoliu7a\Desktop\WorkSpace\ForeverMusic\Forever Music\Forever Music.exe`；改造后 `resources/app.asar` 为 19,229,305 字节（SHA-256 `686c477edb11a263679777f731f4785ab9566631f4bf253eb70381ad82baa55d`），原始备份为 `resources/app.asar.material-you.bak`（SHA-256 `80333f8566d3cb17c09100f293ebd1cf5782df9f3c2bfe1adbef9d6502fd5eba`）。`C:\Program Files` 下的旧安装副本因无管理员权限未改动，请直接运行工作区中的 Forever Music。
+工作区路径：`C:\Users\wslaoliu7a\Desktop\WorkSpace\ForeverMusic\ForeverMusic\ForeverMusic.exe`；`resources/app.asar` 为 19,229,538 字节（SHA-256 `00e6b80a1904f3e59e333dbc1a258688a67a67a004227f0d784c911d7af362a8`），`ForeverMusic.exe` SHA-256 `84010bba9feddeb49ed2eeef807a31d4e2c4dadc497f8262a4ed404a99990036`。`C:\Program Files` 下的旧安装副本与 HKLM 卸载项因无管理员权限未改动，请直接运行工作区中的 `ForeverMusic\ForeverMusic.exe`。
+
