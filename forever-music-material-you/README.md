@@ -29,6 +29,8 @@
 | 完善动画 | 路由过渡（`route-fade` / `route-slide` / `route-zoom`）改为 M3 强调缓动 + 位移/缩放；导航激活药丸弹入动画；侧栏 / 设置导航切换动画；底部播放 Dock 上浮入场；卡片悬浮抬升与图标旋转；弹窗 / 菜单缩放淡入淡出；全屏设置整页上滑缩放 + 关闭淡出；配色面板入场与色块选中动画；主题换色时表面 / 卡片 / 按钮 / 开关颜色平滑过渡；保留 `data-reduced-motion` 与 `prefers-reduced-motion` 降级。 |
 | 修复图片中的方框 | 删除 `input:focus-visible` 的方形 outline；命令面板与设置页搜索框改为 999px 药丸容器 + `focus-within` 圆角主色焦点环，输入框自身不再出现方框描边。 |
 | 设置全屏布局 | 设置弹窗改为 `100vw × 100vh` 全屏覆盖、无圆角、无边框；左侧 320px Material You 导航栏（返回按钮、品牌标题、药丸搜索框、药丸导航项、底部 Forever Music 版本条），右侧内容区最大宽度 920px 居中、留白 44/56/72px；右上角圆形关闭按钮悬停旋转；整页打开/关闭带缩放位移动画。 |
+| 移除灵动岛歌词 | 从设置分类移除 `dynamicIslandSection` 与字体配置的 `dynamicIsland` 目标；删除托盘菜单灵动岛项、快捷键 `window.toggleDynamicIsland`（主进程与渲染端定义/处理器）、启动时恢复灵动岛窗口逻辑；主进程 `toggleDynamicIslandWindow` 改为仅关闭并返回 `false`，`window:isDynamicIslandOpen` 恒返回 `false`；引导页歌词说明去掉灵动岛文案。设置 15 个分类逐页扫描「灵动岛 / Dynamic Island」全部 clean。 |
+| 修复设置弹窗闪烁 | 全屏设置样式增加 `:has(.w-70 nav)` 首帧兜底选择器（不依赖 JS 属性），同时在 MutationObserver 微任务中同步标记 `data-fm-settings`，保证弹窗插入后、浏览器首次绘制前就处于全屏样式；实测首帧即 1280×800（动画缩放中）、圆角 0、`transform: none`，不再闪现旧居中弹窗。 |
 | 品牌痕迹清理 | 设置 15 个分类逐页扫描旧品牌关键词可见文本全部为 clean；首页、全屏播放器可见文本同样 clean；窗口标题为 `Forever Music`。 |
 
 ---
@@ -78,7 +80,7 @@ node forever-music-material-you/scripts/apply.mjs "C:\Users\wslaoliu7a\Desktop\W
 
 - 客户端：**Forever Music 1.2.1**（基于本地 1.2.1 客户端改造，Electron Windows x64）
 - 目录：`C:\Users\wslaoliu7a\Desktop\WorkSpace\ForeverMusic\Forever Music\Forever Music.exe`
-- 改造后 `resources/app.asar`：19,229,494 字节，SHA-256 `549997e62f6063c480bf6137c6f3716faafc58558f751e3e589a509947326754`
+- 改造后 `resources/app.asar`：19,229,305 字节，SHA-256 `686c477edb11a263679777f731f4785ab9566631f4bf253eb70381ad82baa55d`
 - 原始备份 `resources/app.asar.material-you.bak`：19,678,931 字节，SHA-256 `80333f8566d3cb17c09100f293ebd1cf5782df9f3c2bfe1adbef9d6502fd5eba`
 - 可执行文件 `Forever Music.exe`：SHA-256 `80b4547215d135328b69f4fe45e3204dade46c6597ef3a9587d197b7993a4223`
 - 已实际启动验证：改名后的客户端冷启动正常、用户数据迁移成功；全屏设置与返回按钮；配色方案入口、8 组种子色切换、跟随主题色、屏幕取色按钮、实时预览色值；关于页仅显示创作者 `liu7pro`；外观设置中不再出现「布局模式」；命令面板搜索框为药丸圆角且无方形焦点框；全屏播放器、设置 15 个分类与首页可见文本均无旧品牌痕迹。

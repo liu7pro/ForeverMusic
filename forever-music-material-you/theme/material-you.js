@@ -589,11 +589,15 @@
 
   var scanRaf = 0;
   function scheduleScan() {
+    var dialog = getSettingsDialog();
+    if (dialog && dialog.getAttribute('data-fm-settings') !== '1') {
+      enhanceSettings(dialog);
+    }
     if (scanRaf) return;
     scanRaf = requestAnimationFrame(function () {
       scanRaf = 0;
-      var dialog = getSettingsDialog();
-      if (dialog) enhanceSettings(dialog);
+      var d = getSettingsDialog();
+      if (d) enhanceSettings(d);
       forceLayoutDefault();
     });
   }

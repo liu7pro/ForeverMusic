@@ -8,7 +8,7 @@ ForeverMusic 是一个从零实现的第三方网易云音乐桌面客户端，�
 - 可替换：UI 只依赖 `MusicAdapter` 接口，可在设置里一键切换到自建的 **NeteaseCloudMusicApiEnhanced** 真实接口
 - 歌词是核心模块：解析、时间轴、请求降级与重试、同步滚动、逐字 / 逐行填充、翻译 / 罗马音、边界状态全部独立封装并有自动化测试
 
-> **本次更新（Forever Music 改名 + Material You 界面完善）**：工作区客户端已完整改名为 **Forever Music**（目录/可执行文件/图标/元数据/界面/主进程可见文案全部替换，界面无原品牌痕迹）；配色方案移入全屏设置，关于页创作者改为 `liu7pro`，移除布局模式，完善全局动画并修复搜索框方框描边。主题源码、应用脚本、预览截图与变更清单见 [`forever-music-material-you/`](forever-music-material-you/README.md)，详细说明见第 14 节。
+> **本次更新（Forever Music 改名 + Material You 界面完善）**：工作区客户端已完整改名为 **Forever Music**（目录/可执行文件/图标/元数据/界面/主进程可见文案全部替换，界面无原品牌痕迹）；配色方案移入全屏设置，关于页创作者改为 `liu7pro`，移除布局模式，完善全局动画并修复搜索框方框描边；移除灵动岛歌词，并修复点击设置时先闪出旧窗口的问题。主题源码、应用脚本、预览截图与变更清单见 [`forever-music-material-you/`](forever-music-material-you/README.md)，详细说明见第 14 节。
 
 ---
 
@@ -499,6 +499,8 @@ npm run test:lyrics
 | 完善动画 | 路由 `route-fade / slide / zoom` 改为 M3 强调缓动 + 位移/缩放；导航药丸弹入、Dock 上浮、卡片悬浮与图标旋转、弹窗/菜单缩放、全屏设置整页滑入/淡出、配色面板与色块选中动画、主题换色时表面与控件颜色平滑过渡；兼容 `data-reduced-motion` 与 `prefers-reduced-motion`。 |
 | 修复搜索框方框 | 去掉 `input:focus-visible` 方形 outline；命令面板与设置搜索框改为 999px 药丸 + `focus-within` 圆角主色焦点环，截图中的方框描边已消失。 |
 | 全屏设置 | 设置弹窗改为 100vw × 100vh 全屏：320px 导航栏（返回按钮、标题、药丸搜索框、药丸导航、Forever Music 版本条）+ 最大宽度 920px 居中内容区 + 右上角旋转关闭按钮 + 整页打开/关闭动画。 |
+| 移除灵动岛歌词 | 删除设置中的「灵动岛歌词」分区与字体配置目标，移除托盘菜单「开启/关闭灵动岛」、快捷键「切换灵动岛」及主进程启动恢复逻辑；主进程关闭灵动岛开关（IPC 恒返回关闭），旧配置即使记录过打开也不会再弹出窗口；引导页歌词说明同步去掉灵动岛文案。 |
+| 修复设置弹窗闪烁 | 通过 `:has(.w-70 nav)` 在设置弹窗插入首帧即套用全屏样式，并在 MutationObserver 微任务中同步标记 `data-fm-settings`（早于浏览器绘制）；实测首帧即为 1280×800 全屏动画态、圆角 0、无旧居中弹窗闪现。 |
 | 图标与元数据 | `package.json` 改名 `forever-music` / `Forever Music` / `com.liu7pro.forevermusic` / 作者 `liu7pro`；`app-update.yml` 指向 `liu7pro/ForeverMusic`；`out/renderer/icons` 与解包 `public/icons` 下 favicon / logo / tray / uninstaller 图标替换为 Forever Music 标志。 |
 
 源码与预览截图见 [`forever-music-material-you/`](forever-music-material-you/README.md)：
@@ -511,4 +513,4 @@ npm run test:lyrics
 | --- | --- | --- |
 | ![配色](forever-music-material-you/docs/preview-palette.png) | ![绿色配色](forever-music-material-you/docs/preview-palette-green.png) | ![搜索](forever-music-material-you/docs/preview-search.png) |
 
-工作区路径：`C:\Users\wslaoliu7a\Desktop\WorkSpace\ForeverMusic\Forever Music\Forever Music.exe`；改造后 `resources/app.asar` 为 19,229,494 字节（SHA-256 `549997e62f6063c480bf6137c6f3716faafc58558f751e3e589a509947326754`），原始备份为 `resources/app.asar.material-you.bak`（SHA-256 `80333f8566d3cb17c09100f293ebd1cf5782df9f3c2bfe1adbef9d6502fd5eba`）。`C:\Program Files` 下的旧安装副本因无管理员权限未改动，请直接运行工作区中的 Forever Music。
+工作区路径：`C:\Users\wslaoliu7a\Desktop\WorkSpace\ForeverMusic\Forever Music\Forever Music.exe`；改造后 `resources/app.asar` 为 19,229,305 字节（SHA-256 `686c477edb11a263679777f731f4785ab9566631f4bf253eb70381ad82baa55d`），原始备份为 `resources/app.asar.material-you.bak`（SHA-256 `80333f8566d3cb17c09100f293ebd1cf5782df9f3c2bfe1adbef9d6502fd5eba`）。`C:\Program Files` 下的旧安装副本因无管理员权限未改动，请直接运行工作区中的 Forever Music。
