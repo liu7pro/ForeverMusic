@@ -17,10 +17,10 @@
     "start": "electron .",
     "test": "tsx --test tests/*.test.ts",
     "test:lyrics": "tsx --test tests/lyrics-*.test.ts",
-    "dist": "npm run build && electron-builder --win --publish never",
-    "dist:dir": "npm run build && electron-builder --win --dir --publish never",
-    "dist:nsis": "npm run build && electron-builder --win nsis --publish never",
-    "dist:portable": "npm run build && electron-builder --win portable --publish never"
+    "dist": "npm run build && node scripts/patch-builder.mjs && electron-builder --win --publish never",
+    "dist:dir": "npm run build && node scripts/patch-builder.mjs && electron-builder --win --dir --publish never",
+    "dist:nsis": "npm run build && node scripts/patch-builder.mjs && electron-builder --win nsis --publish never",
+    "dist:portable": "npm run build && node scripts/patch-builder.mjs && electron-builder --win portable --publish never"
   },
   "devDependencies": {
     "@types/node": "^22.15.0",
