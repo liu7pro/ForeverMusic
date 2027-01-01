@@ -39,6 +39,7 @@
     "appId": "com.forevermusic.desktop",
     "productName": "ForeverMusic",
     "copyright": "Copyright © 2026 ForeverMusic",
+    "publish": null,
     "directories": {
       "output": "release",
       "buildResources": "build"
