@@ -1,0 +1,98 @@
+{
+  "name": "forever-music",
+  "productName": "ForeverMusic",
+  "version": "1.0.0",
+  "private": true,
+  "description": "ForeverMusic — 轻盈、克制的第三方网易云音乐桌面客户端（Windows）",
+  "author": "ForeverMusic",
+  "license": "MIT",
+  "main": "dist-electron/main.js",
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "dev:renderer": "vite --host 127.0.0.1 --port 5173",
+    "build": "npm run typecheck && npm run build:renderer && npm run build:electron",
+    "build:renderer": "vite build",
+    "build:electron": "tsc -p tsconfig.electron.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.electron.json --noEmit",
+    "start": "electron .",
+    "test": "tsx --test tests/*.test.ts",
+    "test:lyrics": "tsx --test tests/lyrics-*.test.ts",
+    "dist": "npm run build && electron-builder --win --publish never",
+    "dist:dir": "npm run build && electron-builder --win --dir --publish never",
+    "dist:nsis": "npm run build && electron-builder --win nsis --publish never",
+    "dist:portable": "npm run build && electron-builder --win portable --publish never"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.0",
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
+    "@vitejs/plugin-react": "^4.7.0",
+    "electron": "^38.8.6",
+    "electron-builder": "^26.18.1",
+    "react": "^19.1.10",
+    "react-dom": "^19.1.10",
+    "tsx": "^4.23.18",
+    "typescript": "^5.9.3",
+    "vite": "^6.4.6"
+  },
+  "build": {
+    "appId": "com.forevermusic.desktop",
+    "productName": "ForeverMusic",
+    "copyright": "Copyright © 2026 ForeverMusic",
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "files": [
+      "dist/**/*",
+      "dist-electron/**/*",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "build",
+        "to": "build",
+        "filter": [
+          "tray.ico",
+          "icon.ico"
+        ]
+      }
+    ],
+    "asar": true,
+    "compression": "maximum",
+    "win": {
+      "icon": "build/icon.ico",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "ForeverMusic",
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico",
+      "installerHeaderIcon": "build/icon.ico",
+      "artifactName": "ForeverMusic-Setup-${version}-${arch}.${ext}",
+      "deleteAppDataOnUninstall": false
+    },
+    "portable": {
+      "artifactName": "ForeverMusic-Portable-${version}-${arch}.${ext}",
+      "requestExecutionLevel": "user"
+    }
+  }
+}
