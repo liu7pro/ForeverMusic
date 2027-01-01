@@ -1,4 +1,4 @@
-import type { CSSProperties } from 'react';
+import { useEffect, useState, type CSSProperties } from 'react';
 import { Cover } from '@/components/Cover';
 import { Icon } from '@/components/Icon';
 import { ImmersiveBackdrop, TransportBar } from '@/components/Immersive';
@@ -6,6 +6,7 @@ import { useOverlays } from '@/components/Overlays';
 import { LyricsPanel } from '@/lyrics/LyricsPanel';
 import { artistNames, cx } from '@/lib/format';
 import { getAlbumTone } from '@/lib/palette';
+import { downloadSongToDisk } from '@/lib/mediaCache';
 import { goBack, navigate } from '@/lib/router';
 import { toast } from '@/lib/toast';
 import { usePlaybackHotkeys } from '@/lib/usePlaybackHotkeys';
@@ -20,6 +21,19 @@ export function PlayerPage() {
   const overlays = useOverlays();
   usePlaybackHotkeys();
 
+  // ESC 退出播放页；队列侧栏 / 弹窗 / 歌曲菜单打开时让它们优先处理 ESC
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape' || event.defaultPrevented || event.isComposing) return;
+      if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      if (document.querySelector('.sheet-layer, .modal-layer, .song-menu, [aria-modal="true"]')) return;
+      event.preventDefault();
+      goBack('/home');
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
+
   const tone = getAlbumTone(song?.album.id);
   const toneStyle = {
     '--tone-a': tone.a,
@@ -32,6 +46,17 @@ export function PlayerPage() {
     if (!song) return;
     const nowLiked = actions.toggleLike(song.id);
     toast.success(nowLiked ? '已添加到我喜欢的音乐' : '已取消喜欢');
+  };
+
+  const [downloading, setDownloading] = useState(false);
+  const handleDownload = async () => {
+    if (!song || downloading) return;
+    setDownloading(true);
+    toast.info(`开始下载：${song.name}`);
+    const result = await downloadSongToDisk(song);
+    setDownloading(false);
+    if (result.ok) toast.success(`已下载：${result.path ?? song.name}`);
+    else toast.error(`下载失败：${result.error ?? '未知错误'}`);
   };
 
   const handleRetryAudio = () => {
@@ -134,6 +159,16 @@ export function PlayerPage() {
                 onClick={() => overlays.openAddToPlaylist([song.id])}
               >
                 <Icon name="playlistAdd" size={20} />
+              </button>
+              <button
+                type="button"
+                className="immersive-icon-btn"
+                aria-label="下载到本地"
+                title={downloading ? '正在下载…' : '下载到本地'}
+                onClick={() => void handleDownload()}
+                disabled={downloading}
+              >
+                <Icon name={downloading ? 'refresh' : 'download'} size={20} className={downloading ? 'spin' : undefined} />
               </button>
             </div>
           </div>

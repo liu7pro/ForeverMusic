@@ -22,6 +22,12 @@ export function formatClock(seconds: number, padMinutes = false): string {
   return `${padMinutes ? String(m).padStart(2, '0') : m}:${String(s).padStart(2, '0')}`;
 }
 
+/** 倍速展示：1 → 1×，1.25 → 1.25× */
+export function formatPlaybackRate(rate: number): string {
+  if (!Number.isFinite(rate) || rate <= 0) return '1×';
+  return `${Number(rate.toFixed(2))}×`;
+}
+
 export function formatPlayCount(count: number): string {
   if (!Number.isFinite(count) || count <= 0) return '0';
   if (count >= 100_000_000) {
@@ -33,6 +39,19 @@ export function formatPlayCount(count: number): string {
     return `${value >= 100 ? Math.round(value) : value.toFixed(1).replace(/\.0$/, '')}万`;
   }
   return String(count);
+}
+
+/** 字节数 → 人类可读大小（用于缓存统计） */
+export function formatBytes(bytes: number): string {
+  if (!Number.isFinite(bytes) || bytes <= 0) return '0 B';
+  const units = ['B', 'KB', 'MB', 'GB'];
+  let value = bytes;
+  let unit = 0;
+  while (value >= 1024 && unit < units.length - 1) {
+    value /= 1024;
+    unit += 1;
+  }
+  return `${value >= 100 || unit === 0 ? Math.round(value) : value.toFixed(1)} ${units[unit]}`;
 }
 
 export function formatTotalDuration(ms: number): string {

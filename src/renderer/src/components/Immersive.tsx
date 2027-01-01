@@ -1,7 +1,7 @@
 import { useEffect, useState, type CSSProperties } from 'react';
 import type { AlbumTone } from '@/lib/palette';
 import type { Album } from '@/data/types';
-import { cx, formatClock } from '@/lib/format';
+import { cx, formatClock, formatPlaybackRate } from '@/lib/format';
 import { player, usePlayer } from '@/store/player';
 import { Icon } from './Icon';
 import { Slider } from './Slider';
@@ -41,6 +41,7 @@ export function TransportBar({ variant = 'full' }: TransportBarProps) {
   const muted = usePlayer((state) => state.muted);
   const shuffle = usePlayer((state) => state.shuffle);
   const repeatMode = usePlayer((state) => state.repeatMode);
+  const playbackRate = usePlayer((state) => state.playbackRate);
   const [seekPreview, setSeekPreview] = useState<number | null>(null);
 
   useEffect(() => {
@@ -100,6 +101,15 @@ export function TransportBar({ variant = 'full' }: TransportBarProps) {
               onClick={() => player.cycleRepeat()}
             >
               <Icon name={repeatMode === 'one' ? 'repeatOne' : 'repeat'} size={19} />
+            </button>
+            <button
+              type="button"
+              className={cx('transport-toggle', 'transport-toggle--rate', playbackRate !== 1 && 'is-on')}
+              aria-label={`播放速度 ${formatPlaybackRate(playbackRate)}，点击切换`}
+              title={`播放速度：${formatPlaybackRate(playbackRate)}（点击切换）`}
+              onClick={() => player.cyclePlaybackRate()}
+            >
+              {formatPlaybackRate(playbackRate)}
             </button>
           </div>
         ) : (
