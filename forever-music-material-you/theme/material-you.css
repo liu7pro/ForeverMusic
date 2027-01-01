@@ -549,7 +549,6 @@ footer .size-14.rounded-lg .rounded-lg {
   border: none !important;
   background-color: rgb(var(--my-surface)) !important;
   box-shadow: none !important;
-  z-index: 1000 !important;
   animation: fm-settings-in 0.42s var(--my-ease-emph) both !important;
 }
 [role="dialog"]:is([data-fm-settings="1"], :has(.w-70 nav))[data-state="closed"] {
@@ -1023,6 +1022,14 @@ footer .size-14.rounded-lg .rounded-lg {
   width: 18px;
   height: 18px;
   fill: currentColor;
+}
+.fm-color-input {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
 }
 .fm-palette-hint {
   margin-top: 14px;
