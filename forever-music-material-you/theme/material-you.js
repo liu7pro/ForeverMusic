@@ -659,6 +659,28 @@
     if (btn.textContent !== S.github) btn.textContent = S.github;
   }
 
+  var EASTER_EGG_URL = 'https://www.bilibili.com/video/BV1GJ411x7h7';
+  function attachIconEasterEgg(content) {
+    if (!content) return;
+    var icon = content.querySelector('svg');
+    if (!icon || icon.getAttribute('data-fm-egg') === '1') return;
+    icon.setAttribute('data-fm-egg', '1');
+    icon.style.cursor = 'pointer';
+    var clicks = 0;
+    var resetTimer = 0;
+    icon.addEventListener('click', function (ev) {
+      if (ev.button !== 0) return;
+      clicks++;
+      if (resetTimer) clearTimeout(resetTimer);
+      if (clicks >= 5) {
+        clicks = 0;
+        window.open(EASTER_EGG_URL, '_blank', 'noopener,noreferrer');
+        return;
+      }
+      resetTimer = setTimeout(function () { clicks = 0; }, 2500);
+    });
+  }
+
   function processAbout(dialog, content) {
     if (!content) return;
     var allText = content.textContent || '';
@@ -668,6 +690,7 @@
     }
     hideAboutSection(content, HIDE_TITLES);
     addGithubButton(content);
+    attachIconEasterEgg(content);
   }
 
   function enhanceSettings(dialog) {
