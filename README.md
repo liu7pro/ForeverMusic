@@ -87,7 +87,7 @@ npm run dist:dir
 
 | 目标 | 产物路径 | 实际大小 | SHA-256 |
 | --- | --- | --- | --- |
-| NSIS 安装包 | `ForeverMusic-Setup-1.0.0-x64.exe`（[GitHub Releases](https://github.com/liu7pro/ForeverMusic/releases/tag/v1.0.0) 附件） | 123,534,983 字节（约 117.81 MiB） | `5df9beded21350b982590005e8368518239e6243f5f98806e217cdde68062be3` |
+| NSIS 安装包 | `ForeverMusic-Setup-1.0.0-x64.exe`（[GitHub Releases](https://github.com/liu7pro/ForeverMusic/releases/tag/v1.0.0) 附件） | 123,563,754 字节（约 117.84 MiB） | `5f3f669761a73c2d34ba50ef14bdaf7a69e693b9f9073f08aeb8f1285061e9c2` |
 
 说明：
 
