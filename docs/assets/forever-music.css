@@ -182,11 +182,12 @@ html[data-color-mode="light"] .shot-frame.fm-frame {
 }
 .fm-shot {
   min-width: 0;
+  display: flex;
+  flex-direction: column;
 }
 .fm-shot .fm-frame {
   display: flex;
   flex-direction: column;
-  height: 100%;
 }
 .fm-shot-screen {
   position: relative;
