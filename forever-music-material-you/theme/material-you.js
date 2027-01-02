@@ -527,7 +527,7 @@
     if (!content.textContent || content.textContent.indexOf('特别致谢') === -1 && content.textContent.indexOf('创作者') === -1 && content.textContent.indexOf('开发人员') === -1 && content.textContent.indexOf('Special Thanks') === -1 && content.textContent.indexOf('Developers') === -1 && content.textContent.indexOf('Creator') === -1) {
       return;
     }
-    hideAboutSection(content, ['特别致谢', '社区与资讯', '环境信息', '更新', 'Special Thanks', 'Community', 'Environment Info', 'Update']);
+    hideAboutSection(content, ['特别致谢', '社区与资讯', '更新', 'Special Thanks', 'Community', 'Update']);
     addGithubButton(content);
   }
 
