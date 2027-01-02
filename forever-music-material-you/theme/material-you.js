@@ -693,9 +693,18 @@
     attachIconEasterEgg(content);
   }
 
+  function localizeSettingsBackButton(dialog) {
+    var btn = dialog.querySelector(':scope > button.s-button');
+    if (!btn) return;
+    var label = PS().back || 'Back';
+    if (btn.getAttribute('aria-label') !== label) btn.setAttribute('aria-label', label);
+    if (btn.getAttribute('title') !== label) btn.setAttribute('title', label);
+  }
+
   function enhanceSettings(dialog) {
     var isNew = dialog.getAttribute('data-fm-settings') !== '1';
     if (isNew) dialog.setAttribute('data-fm-settings', '1');
+    localizeSettingsBackButton(dialog);
     var sidebar = dialog.querySelector('.w-70');
     var right = null;
     if (sidebar) {
@@ -709,14 +718,6 @@
       if (!right) right = sidebar.nextElementSibling;
     }
     if (!sidebar || !right) return;
-    if (isNew) {
-      addBackButton(dialog, sidebar);
-    }
-    var backLabel = sidebar.querySelector('.fm-settings-back span');
-    if (backLabel) {
-      var nextBack = PS().back;
-      if (backLabel.textContent !== nextBack) backLabel.textContent = nextBack;
-    }
     var content = right.querySelector('.animate-fade-in') || right.firstElementChild;
     if (content && content !== palettePanel && content.getAttribute('data-fm-settings-content') !== '1') {
       content.setAttribute('data-fm-settings-content', '1');
@@ -742,6 +743,9 @@
         if (settings.appearance && settings.appearance.layoutMode !== 'default') {
           settings.appearance.layoutMode = 'default';
         }
+        if (settings.appearance && settings.appearance.sidebarCollapsed !== true) {
+          settings.appearance.sidebarCollapsed = true;
+        }
         if (settings.system) {
           if (settings.system.download && settings.system.download.enabled !== true) {
             if (store && typeof store.setSystem === 'function') store.setSystem('download.enabled', true);
@@ -760,13 +764,12 @@
     } catch (e) {}
   }
 
-  var scanQueued = false;
+  var scanTimer = 0;
   var lastForceScan = 0;
   function scheduleScan() {
-    if (scanQueued) return;
-    scanQueued = true;
-    Promise.resolve().then(function () {
-      scanQueued = false;
+    if (scanTimer) return;
+    scanTimer = setTimeout(function () {
+      scanTimer = 0;
       var now = Date.now();
       var hasDialog = !!document.querySelector('[role="dialog"]');
       if (hasDialog) {
@@ -777,7 +780,9 @@
         lastForceScan = now;
         forceLayoutDefault();
       }
-    });
+      syncMobileShell();
+      ensureFmUi();
+    }, 60);
   }
 
   /* ---------- warm up the lazily loaded settings dialog ---------- */
@@ -851,9 +856,443 @@
     }
   }
 
+  /* ---------- fixed top-right window controls ---------- */
+  function syncWindowControlIcons() {
+    var wrap = document.getElementById('fm-window-controls');
+    if (!wrap) return;
+    var header = document.querySelector('.player-shell header');
+    var live = header ? header.querySelectorAll('.window-control-button') : [];
+    if (live.length < 3) live = document.querySelectorAll('.fm-orig-window-controls .window-control-button');
+    var clones = wrap.querySelectorAll('.fm-wc-btn');
+    for (var i = 0; i < clones.length && i < live.length; i++) {
+      var html = live[i].innerHTML;
+      if (clones[i].innerHTML !== html) clones[i].innerHTML = html;
+      var dis = !!live[i].disabled;
+      if (clones[i].disabled !== dis) clones[i].disabled = dis;
+    }
+  }
+  function setupWindowControls() {
+    var header = document.querySelector('.player-shell header');
+    if (!header) return;
+    var origButtons = header.querySelectorAll('.window-control-button');
+    if (origButtons.length < 3) return;
+    var all = document.querySelectorAll('.window-control-button');
+    for (var i = 0; i < all.length; i++) {
+      var p = all[i].parentElement;
+      if (!p) continue;
+      if (!p.classList.contains('fm-orig-window-controls')) p.classList.add('fm-orig-window-controls');
+      if (!p.__fmWcObserved) {
+        p.__fmWcObserved = true;
+        try {
+          new MutationObserver(syncWindowControlIcons).observe(p, { childList: true, subtree: true, attributes: true });
+        } catch (e) {}
+      }
+    }
+    if (document.getElementById('fm-window-controls')) {
+      syncWindowControlIcons();
+      return;
+    }
+    var wrap = document.createElement('div');
+    wrap.id = 'fm-window-controls';
+    wrap.className = 'app-no-drag';
+    for (var j = 0; j < 3; j++) {
+      (function (idx) {
+        var src = origButtons[idx];
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'fm-wc-btn' + (idx === 2 ? ' fm-wc-close' : '');
+        btn.innerHTML = src.innerHTML;
+        btn.setAttribute('aria-label', src.getAttribute('aria-label') || ['minimize', 'maximize', 'close'][idx]);
+        btn.addEventListener('click', function (e) {
+          e.preventDefault();
+          e.stopPropagation();
+          var headerNow = document.querySelector('.player-shell header');
+          var live = headerNow ? headerNow.querySelectorAll('.window-control-button') : [];
+          if (live.length < 3) live = document.querySelectorAll('.fm-orig-window-controls .window-control-button');
+          var target = live[idx] || document.querySelectorAll('.window-control-button')[idx];
+          if (target) target.click();
+        });
+        wrap.appendChild(btn);
+      })(j);
+    }
+    (document.body || root).appendChild(wrap);
+    syncWindowControlIcons();
+  }
+
+  /* ---------- mobile bottom navigation + drawer ---------- */
+  var MOBILE_NAV_FALLBACK = {
+    'zh-CN': ['首页', '音乐库', '我喜欢的音乐', '下载管理', '更多'],
+    'zh-TW': ['首頁', '音樂庫', '我喜歡的音樂', '下載管理', '更多'],
+    'en-US': ['Home', 'Library', 'Liked', 'Downloads', 'More'],
+    'ja-JP': ['ホーム', 'ライブラリ', 'お気に入り', 'ダウンロード', 'その他'],
+    'ko-KR': ['홈', '라이브러리', '좋아요', '다운로드', '더보기'],
+    'ru-RU': ['Главная', 'Медиатека', 'Мне нравится', 'Загрузки', 'Ещё'],
+    'uk-UA': ['Головна', 'Медіатека', 'Вподобані', 'Завантаження', 'Ще'],
+    'de-DE': ['Start', 'Bibliothek', 'Favoriten', 'Downloads', 'Mehr'],
+  };
+  var MOBILE_NAV_ICONS = {
+    '/': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>',
+    '/library': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>',
+    '/liked': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>',
+    '/download': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>',
+    more: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/></svg>',
+  };
+  var MOBILE_NAV_KEYS = ['/', '/library', '/liked', '/download', 'more'];
+  function mobileNavLocale() {
+    var l = root.getAttribute('lang') || navigator.language || 'zh-CN';
+    if (MOBILE_NAV_FALLBACK[l]) return l;
+    if (/^zh/i.test(l)) return /TW|HK/i.test(l) ? 'zh-TW' : 'zh-CN';
+    if (/^en/i.test(l)) return 'en-US';
+    if (/^ja/i.test(l)) return 'ja-JP';
+    if (/^ko/i.test(l)) return 'ko-KR';
+    if (/^ru/i.test(l)) return 'ru-RU';
+    if (/^uk/i.test(l)) return 'uk-UA';
+    if (/^de/i.test(l)) return 'de-DE';
+    return 'zh-CN';
+  }
+  function closeMobileDrawer() {
+    if (root.classList.contains('fm-nav-open')) root.classList.remove('fm-nav-open');
+  }
+  function setupMobileNav() {
+    if (!document.body) return;
+    var backdrop = document.getElementById('fm-nav-backdrop');
+    if (!backdrop) {
+      backdrop = document.createElement('div');
+      backdrop.id = 'fm-nav-backdrop';
+      backdrop.addEventListener('click', closeMobileDrawer);
+      document.body.appendChild(backdrop);
+    }
+    if (document.getElementById('fm-mobile-nav')) return;
+    var nav = document.createElement('nav');
+    nav.id = 'fm-mobile-nav';
+    nav.setAttribute('aria-label', 'Primary');
+    for (var i = 0; i < MOBILE_NAV_KEYS.length; i++) {
+      (function (key) {
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'fm-mnav-item';
+        btn.setAttribute('data-key', key);
+        var icon = document.createElement('span');
+        icon.className = 'fm-mnav-icon';
+        icon.innerHTML = MOBILE_NAV_ICONS[key];
+        var label = document.createElement('span');
+        label.className = 'fm-mnav-label';
+        btn.appendChild(icon);
+        btn.appendChild(label);
+        btn.addEventListener('click', function (e) {
+          e.preventDefault();
+          e.stopPropagation();
+          if (key === 'more') {
+            root.classList.toggle('fm-nav-open');
+            return;
+          }
+          closeMobileDrawer();
+          var target = document.querySelector('.player-shell > aside nav [data-menu-key="' + key + '"]');
+          if (target) target.click();
+          else location.hash = '#' + key;
+        });
+        nav.appendChild(btn);
+      })(MOBILE_NAV_KEYS[i]);
+    }
+    document.body.appendChild(nav);
+  }
+  function syncMobileNavLabels() {
+    var nav = document.getElementById('fm-mobile-nav');
+    if (!nav) return;
+    var fb = MOBILE_NAV_FALLBACK[mobileNavLocale()] || MOBILE_NAV_FALLBACK['zh-CN'];
+    var btns = nav.querySelectorAll('.fm-mnav-item');
+    for (var i = 0; i < btns.length; i++) {
+      var key = btns[i].getAttribute('data-key');
+      var label = btns[i].querySelector('.fm-mnav-label');
+      var text = '';
+      if (key !== 'more') {
+        var orig = document.querySelector('.player-shell > aside nav [data-menu-key="' + key + '"] span.flex-1');
+        if (orig && orig.textContent.trim()) text = orig.textContent.trim();
+      }
+      if (!text) text = fb[i];
+      if (label && label.textContent !== text) label.textContent = text;
+    }
+  }
+  function syncMobileNavActive() {
+    var nav = document.getElementById('fm-mobile-nav');
+    if (!nav) return;
+    var hash = (location.hash || '').replace(/^#/, '') || '/';
+    if (hash.indexOf('?') >= 0) hash = hash.split('?')[0];
+    var btns = nav.querySelectorAll('.fm-mnav-item');
+    for (var i = 0; i < btns.length; i++) {
+      var key = btns[i].getAttribute('data-key');
+      var active = false;
+      if (key === '/') active = hash === '/' || hash === '';
+      else if (key !== 'more') active = hash === key || hash.indexOf(key + '/') === 0;
+      btns[i].classList.toggle('is-active', active);
+    }
+  }
+  function applyPlayerPosition() {
+    var pos = 'auto';
+    try {
+      var appEl = document.querySelector('#app');
+      var vueApp = appEl && appEl.__vue_app__;
+      var pinia = vueApp && vueApp.config && vueApp.config.globalProperties && vueApp.config.globalProperties.$pinia;
+      var store = pinia && pinia._s && pinia._s.get ? pinia._s.get('settings') : null;
+      if (store && store.appearance && store.appearance.playerPosition) pos = store.appearance.playerPosition;
+    } catch (e) {}
+    if (pos !== 'auto' && pos !== 'right' && pos !== 'left' && pos !== 'bottom') pos = 'auto';
+    if (root.getAttribute('data-fm-player-pos') !== pos) root.setAttribute('data-fm-player-pos', pos);
+  }
+  function applySidebarMode() {
+    var expanded = false;
+    try {
+      var appEl = document.querySelector('#app');
+      var vueApp = appEl && appEl.__vue_app__;
+      var pinia = vueApp && vueApp.config && vueApp.config.globalProperties && vueApp.config.globalProperties.$pinia;
+      var store = pinia && pinia._s && pinia._s.get ? pinia._s.get('settings') : null;
+      if (store && store.appearance && store.appearance.sidebarExpanded === true) expanded = true;
+    } catch (e) {}
+    if (expanded) root.setAttribute('data-fm-sidebar-expanded', '1');
+    else if (root.hasAttribute('data-fm-sidebar-expanded')) root.removeAttribute('data-fm-sidebar-expanded');
+  }
+  function syncMobileShell() {
+    setupWindowControls();
+    setupMobileNav();
+    syncMobileNavLabels();
+    syncMobileNavActive();
+    applyPlayerPosition();
+    applySidebarMode();
+  }
+  function setupMobileBindings() {
+    if (window.__fmMobileBindings) return;
+    window.__fmMobileBindings = true;
+    window.addEventListener('hashchange', function () {
+      syncMobileNavActive();
+      closeMobileDrawer();
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') closeMobileDrawer();
+    });
+  }
+
+  /* ---------- full player cover-mode actions + mini player like button ---------- */
+  var FM_COVER_TEXT = {
+    'zh-CN': { like: '点赞', liked: '已赞', share: '分享', equalizer: '均衡器', copied: '已复制分享链接', copyFail: '复制失败', unsupported: '当前歌曲不支持点赞' },
+    'zh-TW': { like: '按讚', liked: '已讚', share: '分享', equalizer: '等化器', copied: '已複製分享連結', copyFail: '複製失敗', unsupported: '目前歌曲不支援按讚' },
+    'en-US': { like: 'Like', liked: 'Liked', share: 'Share', equalizer: 'Equalizer', copied: 'Share link copied', copyFail: 'Copy failed', unsupported: 'This track cannot be liked' },
+    'ja-JP': { like: 'いいね', liked: 'いいね済み', share: 'シェア', equalizer: 'イコライザー', copied: '共有リンクをコピーしました', copyFail: 'コピーに失敗しました', unsupported: 'この曲はいいねできません' },
+    'ko-KR': { like: '좋아요', liked: '좋아요됨', share: '공유', equalizer: '이퀄라이저', copied: '공유 링크가 복사되었습니다', copyFail: '복사 실패', unsupported: '이 곡은 좋아요할 수 없습니다' },
+    'ru-RU': { like: 'Нравится', liked: 'Понравилось', share: 'Поделиться', equalizer: 'Эквалайзер', copied: 'Ссылка скопирована', copyFail: 'Не удалось скопировать', unsupported: 'Эту песню нельзя отметить' },
+    'uk-UA': { like: 'Вподобати', liked: 'Вподобано', share: 'Поділитися', equalizer: 'Еквалайзер', copied: 'Посилання скопійовано', copyFail: 'Не вдалося скопіювати', unsupported: 'Цю пісню не можна вподобати' }
+  };
+  var fmStores = null;
+  var fmStoresLoading = false;
+  var fmSnackTimer = 0;
+  function loadFmStores() {
+    if (fmStores || fmStoresLoading) return;
+    fmStoresLoading = true;
+    try {
+      Promise.all([
+        import(new URL('./assets/player-DOEq9p-B.js', location.href).href),
+        import(new URL('./assets/media-C_OGckmc.js', location.href).href)
+      ]).then(function (mods) {
+        fmStores = { pm: mods[0], mm: mods[1], media: mods[1].t(), fav: mods[0].mt(), i18n: mods[0].ht };
+        try {
+          if (fmStores.media && typeof fmStores.media.$subscribe === 'function') {
+            fmStores.media.$subscribe(function () { syncFmLikeUi(); });
+          }
+        } catch (e) {}
+        syncFmLikeUi();
+      }).catch(function () { fmStoresLoading = false; });
+    } catch (e) { fmStoresLoading = false; }
+  }
+  function fmLocale() {
+    if (fmStores && fmStores.i18n && fmStores.i18n.global) {
+      var l = fmStores.i18n.global.locale;
+      l = l && l.value ? l.value : l;
+      if (FM_COVER_TEXT[l]) return l;
+    }
+    var lang = root.getAttribute('lang') || navigator.language || 'zh-CN';
+    if (FM_COVER_TEXT[lang]) return lang;
+    if (/^zh/i.test(lang)) return /TW|HK/i.test(lang) ? 'zh-TW' : 'zh-CN';
+    if (/^en/i.test(lang)) return 'en-US';
+    if (/^ja/i.test(lang)) return 'ja-JP';
+    if (/^ko/i.test(lang)) return 'ko-KR';
+    if (/^ru/i.test(lang)) return 'ru-RU';
+    if (/^uk/i.test(lang)) return 'uk-UA';
+    return 'en-US';
+  }
+  function fmText(key) {
+    var loc = fmLocale();
+    return (FM_COVER_TEXT[loc] && FM_COVER_TEXT[loc][key]) || FM_COVER_TEXT['en-US'][key];
+  }
+  function fmCurrentTrack() {
+    try { return fmStores && fmStores.media ? fmStores.media.track : null; } catch (e) { return null; }
+  }
+  function fmTrackLiked(track) {
+    try { return !!(fmStores && track && fmStores.fav && fmStores.fav.isLiked(track)); } catch (e) { return false; }
+  }
+  function fmSnackbar(text) {
+    var el = document.getElementById('fm-snackbar');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'fm-snackbar';
+      el.setAttribute('role', 'status');
+      (document.body || root).appendChild(el);
+    }
+    el.textContent = text;
+    el.classList.add('is-show');
+    if (fmSnackTimer) clearTimeout(fmSnackTimer);
+    fmSnackTimer = setTimeout(function () { el.classList.remove('is-show'); }, 1800);
+  }
+  function fmCopyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text);
+    }
+    return new Promise(function (resolve, reject) {
+      try {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        (document.body || root).appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+        resolve();
+      } catch (e) { reject(e); }
+    });
+  }
+  function fmShareTrack() {
+    loadFmStores();
+    var track = fmCurrentTrack();
+    if (!track) return;
+    var url = null;
+    if (track.id) {
+      if (track.source === 'netease') url = 'https://music.163.com/#/song?id=' + track.id;
+      else if (track.source === 'qqmusic') url = 'https://y.qq.com/n/ryqq_v2/songDetail/' + track.id;
+      else if (track.source === 'kugou') url = 'https://www.kugou.com/mixsong/' + track.id + '.html';
+    }
+    if (!url) {
+      var artist = '';
+      if (track.artists && track.artists.length) artist = track.artists.map(function (a) { return a.name; }).join(' / ');
+      url = (track.title || '') + (artist ? ' - ' + artist : '');
+    }
+    fmCopyText(url).then(function () { fmSnackbar(fmText('copied')); }).catch(function () { fmSnackbar(fmText('copyFail')); });
+  }
+  function fmToggleLike() {
+    loadFmStores();
+    var track = fmCurrentTrack();
+    if (!track || !fmStores) {
+      setTimeout(fmToggleLike, 250);
+      return;
+    }
+    var fav = fmStores.fav;
+    if (!fav.isSupported(track)) { fmSnackbar(fmText('unsupported')); return; }
+    Promise.resolve(fav.toggle(track)).then(function () { syncFmLikeUi(); }).catch(function () {});
+  }
+  function fmOpenEqualizer() {
+    var open = function () {
+      var footer = document.querySelector('#app > div.fixed.bottom-0 footer');
+      if (!footer) return;
+      var extra = footer.querySelector(':scope > div.relative > div:last-child');
+      var btns = extra ? extra.querySelectorAll('button') : [];
+      if (!btns.length) return;
+      btns[btns.length - 1].click();
+      setTimeout(function () {
+        var title = '';
+        try { title = fmStores.i18n.global.t('equalizer.title'); } catch (e) {}
+        var items = document.querySelectorAll('[role="menuitem"]');
+        for (var i = 0; i < items.length; i++) {
+          var txt = (items[i].textContent || '').trim();
+          if ((title && txt === title) || /均衡器|等化器|Equalizer|イコライザー|이퀄라이저|Эквалайзер/i.test(txt)) {
+            items[i].click();
+            return;
+          }
+        }
+      }, 180);
+    };
+    if (fmStores) open();
+    else { loadFmStores(); setTimeout(open, 260); }
+  }
+  function fmBuildCoverActions() {
+    var row = document.createElement('div');
+    row.id = 'fm-cover-actions';
+    row.className = 'fm-cover-actions';
+    var heart = '<svg class="fm-ic-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg><svg class="fm-ic-on" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>';
+    var share = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92s2.92-1.31 2.92-2.92-1.31-2.92-2.92-2.92z"/></svg>';
+    var eq = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 5H3m9 14H3M14 3v4m2 10v4m5-9h-9m9 7h-5m5-14h-7m-6 5v4m0-2H3"/></svg>';
+    row.innerHTML =
+      '<button type="button" class="fm-cover-action fm-cover-like">' + heart + '<span class="fm-cover-label"></span></button>' +
+      '<button type="button" class="fm-cover-action fm-cover-share">' + share + '<span class="fm-cover-label"></span></button>' +
+      '<button type="button" class="fm-cover-action fm-cover-eq">' + eq + '<span class="fm-cover-label"></span></button>';
+    row.querySelector('.fm-cover-like').addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); fmToggleLike(); });
+    row.querySelector('.fm-cover-share').addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); fmShareTrack(); });
+    row.querySelector('.fm-cover-eq').addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); fmOpenEqualizer(); });
+    return row;
+  }
+  function syncFmLikeUi() {
+    var row = document.getElementById('fm-cover-actions');
+    var mini = document.querySelector('.fm-mini-like');
+    var track = fmCurrentTrack();
+    var liked = fmTrackLiked(track);
+    if (row) {
+      var lb = row.querySelector('.fm-cover-like');
+      if (lb) {
+        lb.classList.toggle('is-liked', liked);
+        lb.setAttribute('aria-pressed', liked ? 'true' : 'false');
+        var lbl = lb.querySelector('.fm-cover-label');
+        if (lbl) lbl.textContent = fmText(liked ? 'liked' : 'like');
+        lb.setAttribute('aria-label', fmText(liked ? 'liked' : 'like'));
+      }
+      var sh = row.querySelector('.fm-cover-share .fm-cover-label');
+      if (sh) sh.textContent = fmText('share');
+      var eq = row.querySelector('.fm-cover-eq .fm-cover-label');
+      if (eq) eq.textContent = fmText('equalizer');
+    }
+    if (mini) {
+      mini.setAttribute('aria-pressed', liked ? 'true' : 'false');
+      mini.setAttribute('aria-label', fmText(liked ? 'liked' : 'like'));
+      mini.setAttribute('title', fmText(liked ? 'liked' : 'like'));
+    }
+  }
+  function ensureFmUi() {
+    var footer = document.querySelector('#app > div.fixed.bottom-0 footer');
+    if (footer) {
+      var infoBlock = footer.querySelector(':scope > div.relative > div:nth-child(2)');
+      var swap = infoBlock ? infoBlock.querySelector('button .s-icon-swap') : null;
+      var mbtn = swap ? swap.closest('button') : null;
+      var prev = footer.querySelectorAll('.fm-mini-like');
+      for (var j = 0; j < prev.length; j++) {
+        if (prev[j] !== mbtn) prev[j].classList.remove('fm-mini-like');
+      }
+      if (mbtn) mbtn.classList.add('fm-mini-like');
+    }
+    var panel = document.querySelector('.player-panel');
+    var visible = panel && !(panel.style && panel.style.display === 'none');
+    if (visible) {
+      var mid = null;
+      for (var i = 0; i < panel.children.length; i++) {
+        if ((panel.children[i].getAttribute('class') || '').indexOf('top-14') >= 0) { mid = panel.children[i]; break; }
+      }
+      var col = mid && mid.children[0];
+      if (col && col.className && col.className.indexOf('left-0') >= 0 && col.className.indexOf('w-[45%]') < 0) {
+        var wrap = col.querySelector('div.absolute.top-full');
+        var info = wrap && wrap.firstElementChild;
+        if (info) {
+          var existing = info.querySelector(':scope > #fm-cover-actions');
+          if (!existing) {
+            var old = document.getElementById('fm-cover-actions');
+            if (old) old.remove();
+            info.appendChild(fmBuildCoverActions());
+          }
+        }
+      }
+    }
+    if (footer || visible) loadFmStores();
+    syncFmLikeUi();
+  }
+
   /* ---------- boot ---------- */
   function boot() {
     apply();
+    setupMobileBindings();
     try {
       new MutationObserver(scheduleApply).observe(root, {
         attributes: true,
@@ -872,6 +1311,7 @@
     (function waitForApp() {
       if (document.querySelector('#app .player-shell') || ++tries > 160) {
         forceLayoutDefault();
+        syncMobileShell();
         scheduleScan();
         setTimeout(forceLayoutDefault, 800);
         setTimeout(forceLayoutDefault, 2000);
@@ -882,6 +1322,7 @@
     })();
     document.addEventListener('click', function () {
       setTimeout(forceLayoutDefault, 60);
+      scheduleScan();
     }, true);
     setInterval(watchSettingsLoading, 1000);
   }
@@ -893,6 +1334,7 @@
     getScheme: function () { return currentScheme; },
     hueOf: function (hex) { return hueOfRgb(hexToRgb(hex)); },
     forceLayoutDefault: forceLayoutDefault,
+    applyPlayerPosition: applyPlayerPosition,
   };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot, { once: true });
