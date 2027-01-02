@@ -376,8 +376,7 @@ footer.h-20.bg-surface-panel {
   height: 76px !important;
   border-radius: 28px !important;
   border-top: none !important;
-  background-color: rgb(var(--my-surface-container-high) / 0.94) !important;
-  backdrop-filter: blur(24px) saturate(140%) !important;
+  background-color: rgb(var(--my-surface-container-high) / 0.97) !important;
   box-shadow:
     var(--my-elev-2),
     inset 0 0 0 1px rgb(var(--my-outline-variant) / 0.32) !important;
@@ -441,29 +440,31 @@ footer .size-14.rounded-lg .rounded-lg {
 }
 
 /* ---------- dialogs, menus, popovers ---------- */
-[role="dialog"],
-[role="alertdialog"] {
+/* cover-themed popovers inside the full player keep their own dark glass look */
+[role="dialog"]:not(.text-cover),
+[role="alertdialog"]:not(.text-cover) {
   border-radius: 28px !important;
   background-color: rgb(var(--my-surface-container-high)) !important;
   border: 1px solid rgb(var(--my-outline-variant) / 0.35) !important;
   box-shadow: var(--my-elev-3) !important;
 }
-[role="dialog"][data-state="open"]:not([data-fm-settings="1"]):not(:has(.w-70 nav)),
-[role="alertdialog"][data-state="open"] {
+[role="dialog"]:not(.text-cover)[data-state="open"]:not([data-fm-settings="1"]):not(:has(.w-70 nav)),
+[role="alertdialog"]:not(.text-cover)[data-state="open"] {
   animation: fm-dialog-in 0.28s var(--my-ease-emph) both !important;
 }
-[role="dialog"][data-state="closed"]:not([data-fm-settings="1"]):not(:has(.w-70 nav)),
-[role="alertdialog"][data-state="closed"] {
+[role="dialog"]:not(.text-cover)[data-state="closed"]:not([data-fm-settings="1"]):not(:has(.w-70 nav)),
+[role="alertdialog"]:not(.text-cover)[data-state="closed"] {
   animation: fm-dialog-out 0.16s var(--my-ease) both !important;
 }
-[role="menu"],
-[role="listbox"] {
+/* cover-themed menus inside the full player keep their own dark glass look */
+[role="menu"]:not(:has(.text-cover)),
+[role="listbox"]:not(:has(.text-cover)) {
   border-radius: 16px !important;
   background-color: rgb(var(--my-surface-container-high)) !important;
   box-shadow: var(--my-elev-2) !important;
 }
-[role="menu"][data-state="open"],
-[role="listbox"][data-state="open"] {
+[role="menu"]:not(:has(.text-cover))[data-state="open"],
+[role="listbox"]:not(:has(.text-cover))[data-state="open"] {
   animation: fm-menu-in 0.2s var(--my-ease-emph) both !important;
 }
 [role="tooltip"] {
@@ -1266,4 +1267,1722 @@ html[data-reduced-motion] *::after {
 kbd,
 .font-mono {
   font-family: "Cascadia Mono", Consolas, monospace !important;
+}
+
+
+/* ===================== Forever Music · Material You layout v4 ===================== */
+/* ===================== Forever Music · Material You layout v3 ===================== */
+
+/* ---------- typography: Anthropic Sans for all UI, original font for lyrics ---------- */
+:root {
+  --fm-original-font: -apple-system, BlinkMacSystemFont, "Segoe UI Variable", "Segoe UI", Roboto, Ubuntu, Cantarell,
+    "Noto Sans", "Helvetica Neue", Arial, "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei",
+    "Source Han Sans CN", "Noto Sans CJK SC", "WenQuanYi Micro Hei", sans-serif, "Apple Color Emoji",
+    "Segoe UI Emoji", "Noto Color Emoji";
+  --app-font: var(--my-font) !important;
+  --user-font: var(--my-font) !important;
+}
+
+/* lyric lines keep the original app font (or the user's configured lyric font) */
+.amll-lyric-player,
+.amll-lyrics-container,
+.lp-line,
+.lp-main,
+[class*="lyricMainLine"],
+[class*="lyricSubLine"],
+[class*="lyricBgLine"],
+[class*="lyricRomanLine"],
+[class*="lyricDuetLine"],
+[class*="lyricLine"] {
+  font-family: var(--fm-original-font) !important;
+}
+.amll-lyric-player :lang(zh),
+.amll-lyrics-container :lang(zh),
+.lp-main:lang(zh),
+[class*="lyricMainLine"]:lang(zh),
+[class*="lyricSubLine"]:lang(zh) {
+  font-family: var(--lyric-font-zh, var(--fm-original-font)) !important;
+}
+.amll-lyric-player :lang(ja),
+.amll-lyrics-container :lang(ja),
+.lp-main:lang(ja),
+[class*="lyricMainLine"]:lang(ja),
+[class*="lyricSubLine"]:lang(ja) {
+  font-family: var(--lyric-font-ja, var(--fm-original-font)) !important;
+}
+.amll-lyric-player :lang(ko),
+.amll-lyrics-container :lang(ko),
+.lp-main:lang(ko),
+[class*="lyricMainLine"]:lang(ko),
+[class*="lyricSubLine"]:lang(ko) {
+  font-family: var(--lyric-font-ko, var(--fm-original-font)) !important;
+}
+.amll-lyric-player :lang(und-Latn),
+.amll-lyrics-container :lang(und-Latn),
+.lp-main:lang(und-Latn),
+[class*="lyricMainLine"]:lang(und-Latn),
+[class*="lyricSubLine"]:lang(und-Latn) {
+  font-family: var(--lyric-font-latin, var(--fm-original-font)) !important;
+}
+
+/* ---------- membership badge ---------- */
+.fm-vip-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 18px;
+  padding: 0 7px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.4px;
+  line-height: 1;
+  flex-shrink: 0;
+  font-family: var(--my-font) !important;
+}
+.fm-vip-badge.is-cvip {
+  background: linear-gradient(135deg, #ffe7b0, #f6c667);
+  color: #5d3a00;
+  box-shadow: inset 0 0 0 1px rgb(160 100 0 / 0.25);
+}
+.fm-vip-badge.is-svip {
+  background: linear-gradient(135deg, #3b3b44, #1f1f25);
+  color: #ffd98a;
+  box-shadow: inset 0 0 0 1px rgb(255 217 138 / 0.45), 0 1px 4px rgb(0 0 0 / 0.2);
+}
+
+/* ---------- shell ---------- */
+.player-shell {
+  padding-left: 96px !important;
+}
+.player-shell.bg-app {
+  background:
+    radial-gradient(900px 480px at 88% -12%, rgb(var(--my-primary) / 0.16), transparent 62%),
+    radial-gradient(760px 460px at 4% 110%, rgb(var(--my-tertiary) / 0.12), transparent 64%),
+    rgb(var(--my-surface)) !important;
+}
+
+/* ---------- navigation rail (collapsed SideBar, expands on hover) ---------- */
+.player-shell > aside.shrink-0 {
+  position: fixed !important;
+  left: 12px !important;
+  top: 12px !important;
+  bottom: 12px !important;
+  width: 84px !important;
+  height: auto !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: none !important;
+  border-radius: 32px !important;
+  background-color: rgb(var(--my-surface-container-low)) !important;
+  box-shadow:
+    inset 0 0 0 1px rgb(var(--my-outline-variant) / 0.35),
+    var(--my-elev-1) !important;
+  overflow: hidden !important;
+  z-index: 60 !important;
+  transition:
+    width 0.32s cubic-bezier(0.2, 0, 0, 1),
+    box-shadow 0.32s cubic-bezier(0.2, 0, 0, 1),
+    background-color 0.36s var(--my-ease) !important;
+}
+.player-shell > aside.shrink-0:hover,
+.player-shell > aside.shrink-0:focus-within {
+  width: 292px !important;
+  box-shadow:
+    inset 0 0 0 1px rgb(var(--my-outline-variant) / 0.35),
+    var(--my-elev-3) !important;
+}
+.player-shell > aside > div {
+  height: 100%;
+}
+.player-shell > aside > div > div:first-child {
+  height: 76px !important;
+  padding: 0 !important;
+  justify-content: center !important;
+  transition: padding 0.3s var(--my-ease) !important;
+}
+.player-shell > aside:hover > div > div:first-child,
+.player-shell > aside:focus-within > div > div:first-child {
+  justify-content: flex-start !important;
+  padding-left: 26px !important;
+}
+.player-shell > aside .font-logo {
+  width: 0 !important;
+  opacity: 0 !important;
+  margin-left: 0 !important;
+  padding: 0 !important;
+  transition:
+    opacity 0.18s var(--my-ease),
+    margin 0.28s var(--my-ease) !important;
+}
+.player-shell > aside:hover .font-logo,
+.player-shell > aside:focus-within .font-logo {
+  width: auto !important;
+  opacity: 1 !important;
+  margin-left: 10px !important;
+}
+.player-shell > aside .flex-1.overflow-y-auto {
+  padding: 4px 12px 24px !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  scrollbar-width: none !important;
+}
+.player-shell > aside .flex-1.overflow-y-auto::-webkit-scrollbar {
+  width: 0 !important;
+}
+.player-shell > aside nav {
+  gap: 4px !important;
+}
+.player-shell > aside nav > div.relative {
+  width: 60px !important;
+  height: 46px !important;
+  margin: 0 auto !important;
+  padding: 0 !important;
+  justify-content: center !important;
+  gap: 0 !important;
+  border-radius: 999px !important;
+  color: rgb(var(--my-on-surface-variant)) !important;
+  font-weight: 500;
+  transition:
+    background-color 0.2s var(--my-ease),
+    color 0.2s var(--my-ease),
+    width 0.25s var(--my-ease),
+    padding 0.25s var(--my-ease),
+    gap 0.25s var(--my-ease) !important;
+}
+.player-shell > aside nav > div.relative:hover {
+  background-color: rgb(var(--my-on-surface) / 0.08) !important;
+}
+.player-shell > aside nav > div.relative:has(> span.absolute.bg-primary),
+.player-shell > aside nav > div.relative.bg-primary\/10 {
+  background-color: rgb(var(--my-secondary-container)) !important;
+  color: rgb(var(--my-on-secondary-container)) !important;
+  font-weight: 600 !important;
+}
+.player-shell > aside nav > div.relative > span.absolute.bg-primary {
+  display: none !important;
+}
+.player-shell > aside nav > div.relative svg {
+  width: 22px !important;
+  height: 22px !important;
+  color: currentColor !important;
+}
+.player-shell > aside nav > div.relative > span.flex-1 {
+  opacity: 0 !important;
+  width: 0 !important;
+  max-width: 0 !important;
+  flex: 0 0 0 !important;
+  overflow: hidden !important;
+  transition: opacity 0.16s var(--my-ease) !important;
+}
+.player-shell > aside nav > div.max-h-0,
+.player-shell > aside nav > [data-menu-key*="/playlist/"] {
+  display: none !important;
+}
+.player-shell > aside nav > div.h-px {
+  margin: 6px 12px !important;
+  background-color: rgb(var(--my-outline-variant) / 0.5) !important;
+}
+.player-shell > aside:hover nav > div.relative,
+.player-shell > aside:focus-within nav > div.relative {
+  width: 100% !important;
+  height: 44px !important;
+  margin: 0 !important;
+  padding: 0 16px !important;
+  justify-content: flex-start !important;
+  gap: 12px !important;
+}
+.player-shell > aside:hover nav > div.relative > span.flex-1,
+.player-shell > aside:focus-within nav > div.relative > span.flex-1 {
+  opacity: 1 !important;
+  width: auto !important;
+  max-width: none !important;
+  flex: 1 1 auto !important;
+}
+.player-shell > aside:hover nav > div.max-h-0,
+.player-shell > aside:focus-within nav > div.max-h-0 {
+  display: block !important;
+  max-height: 44px !important;
+  opacity: 1 !important;
+  overflow: visible !important;
+}
+.player-shell > aside:hover nav > [data-menu-key*="/playlist/"],
+.player-shell > aside:focus-within nav > [data-menu-key*="/playlist/"] {
+  display: flex !important;
+}
+.player-shell > aside:hover nav > div.max-h-0 > div,
+.player-shell > aside:focus-within nav > div.max-h-0 > div {
+  padding-left: 14px !important;
+  padding-right: 8px !important;
+}
+
+/* ---------- top app bar ---------- */
+.player-shell header.h-16 {
+  height: 76px !important;
+  padding: 0 22px !important;
+  background: transparent !important;
+}
+.player-shell header.h-16 > div {
+  height: 76px !important;
+}
+.player-shell header button.s-button {
+  width: 40px !important;
+  height: 40px !important;
+  background-color: rgb(var(--my-surface-container-high)) !important;
+  color: rgb(var(--my-on-surface-variant)) !important;
+}
+.player-shell header button.s-button:hover {
+  background-color: rgb(var(--my-surface-container-highest)) !important;
+  color: rgb(var(--my-on-surface)) !important;
+}
+.player-shell header.h-16 .flex.items-center.justify-between > div {
+  gap: 8px !important;
+}
+.player-shell header .app-no-drag.w-60 {
+  width: clamp(190px, 17vw, 360px) !important;
+  height: 52px !important;
+  padding-left: 18px !important;
+  border-radius: 28px !important;
+  background-color: rgb(var(--my-surface-container-high)) !important;
+  border: 1px solid rgb(var(--my-outline-variant) / 0.28) !important;
+  box-shadow: var(--my-elev-1) !important;
+  transition:
+    background-color 0.2s var(--my-ease),
+    box-shadow 0.2s var(--my-ease),
+    border-color 0.2s var(--my-ease) !important;
+}
+.player-shell header .app-no-drag.w-60:hover {
+  background-color: rgb(var(--my-surface-container-highest)) !important;
+  border-color: rgb(var(--my-outline) / 0.4) !important;
+}
+.player-shell header .app-no-drag.w-60 span {
+  font-size: 15px !important;
+}
+.player-shell header span.inline-flex > div.app-no-drag.rounded-full {
+  height: 44px !important;
+  padding: 0 10px 0 4px !important;
+  gap: 6px !important;
+  background-color: rgb(var(--my-surface-container-high)) !important;
+  border: 1px solid rgb(var(--my-outline-variant) / 0.22) !important;
+}
+.player-shell header span.inline-flex > div.app-no-drag.rounded-full > span.text-sm {
+  max-width: 72px !important;
+}
+.player-shell header span.inline-flex > div.app-no-drag.rounded-full:hover {
+  background-color: rgb(var(--my-surface-container-highest)) !important;
+}
+.player-shell header span.inline-flex > div.app-no-drag.rounded-full > span.size-8 {
+  width: 36px !important;
+  height: 36px !important;
+}
+.player-shell header .window-control-button {
+  width: 34px !important;
+  height: 34px !important;
+  background-color: transparent !important;
+}
+.player-shell header .flex.items-center.gap-3.shrink-0 {
+  gap: 6px !important;
+}
+.player-shell header .window-control-button:hover {
+  background-color: rgb(var(--my-surface-container-high)) !important;
+}
+.player-shell header .window-control-button-close:hover {
+  background-color: rgb(var(--my-error-container)) !important;
+  color: rgb(var(--my-on-error-container)) !important;
+}
+
+/* ---------- main content canvas ---------- */
+.player-shell main .mx-auto.flex.flex-col {
+  padding: 10px 24px 48px !important;
+  gap: 22px !important;
+  max-width: 1180px !important;
+}
+.player-shell main h1 {
+  font-size: 32px !important;
+  letter-spacing: -0.6px !important;
+}
+
+/* quick actions: 2x2 when the supporting pane is open */
+@media (min-width: 1240px) and (max-width: 1500px) {
+  .player-shell main section.grid.grid-cols-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+  .player-shell main section .grid.grid-cols-3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}
+
+/* ---------- wide layout: persistent Material You now-playing supporting pane ---------- */
+@media (min-width: 1240px) {
+  html:not([data-fm-player-pos="bottom"]) .player-shell > div.flex-1 {
+    margin-bottom: 0 !important;
+  }
+  html:not([data-fm-player-pos="bottom"]) #app > div.fixed.bottom-0 {
+    left: auto !important;
+    right: 12px !important;
+    top: 12px !important;
+    bottom: 12px !important;
+    width: 348px !important;
+    pointer-events: auto !important;
+    z-index: 40 !important;
+  }
+  html:not([data-fm-player-pos="bottom"]) #app > div.fixed.bottom-0 > footer {
+    height: 100% !important;
+    margin: 0 !important;
+    border-radius: 32px !important;
+    border: none !important;
+    background-color: rgb(var(--my-surface-container-low)) !important;
+    box-shadow:
+      inset 0 0 0 1px rgb(var(--my-outline-variant) / 0.35),
+      var(--my-elev-1) !important;
+    overflow: hidden !important;
+    animation: none !important;
+  }
+  html:not([data-fm-player-pos="bottom"]) #app > div.fixed.bottom-0 > footer > div.relative {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    justify-content: center !important;
+    height: 100% !important;
+    padding: 22px 20px 18px !important;
+    box-sizing: border-box !important;
+    overflow: hidden !important;
+  }
+  html:not([data-fm-player-pos="bottom"]) #app > div.fixed.bottom-0 > footer > div.relative > div.absolute.top-0 {
+    position: relative !important;
+    left: auto !important;
+    right: auto !important;
+    top: auto !important;
+    transform: none !important;
+    order: 2;
+    width: 100% !important;
+    margin: 18px 0 12px !important;
+    z-index: 5 !important;
+  }
+  #app > div.fixed.bottom-0 footer .s-slider-track,
+  html:not([data-fm-player-pos="bottom"]) #app > div.fixed.bottom-0 footer .s-slider-fill {
+    height: 6px !important;
+  }
+  html:not([data-fm-player-pos="bottom"]) #app > div.fixed.bottom-0 footer .s-slider-hitbox {
+    height: 18px !important;
+  }
+  html:not([data-fm-player-pos="bottom"]) #app > div.fixed.bottom-0 footer .s-slider-thumb {
+    width: 16px !important;
+    height: 16px !important;
+  }
+  html:not([data-fm-player-pos="bottom"]) #app > div.fixed.bottom-0 footer .grid {
+    display: contents !important;
+  }
+  /* cell 1: large cover + title + artist */
+  html:not([data-fm-player-pos="bottom"]) #app > div.fixed.bottom-0 footer .grid > div:nth-child(1) {
+    order: 1;
+    flex-direction: column !important;
+    align-items: center !important;
+    gap: 16px !important;
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+  html:not([data-fm-player-pos="bottom"]) #app > div.fixed.bottom-0 footer .grid > div:nth-child(1) > div:first-child {
+    width: 100% !important;
+    max-width: 272px !important;
+    height: auto !important;
+    aspect-ratio: 1 / 1 !important;
+    border-radius: 28px !important;
+    align-self: center !important;
+    box-shadow: var(--my-elev-2) !important;
+  }
+  html:not([data-fm-player-pos="bottom"]) #app > div.fixed.bottom-0 footer .grid > div:nth-child(1) > div:first-child > div:first-child {
+    border-radius: 28px !important;
+  }
+  html:not([data-fm-player-pos="bottom"]) #app > div.fixed.bottom-0 footer .grid > div:nth-child(1) > div:first-child img {
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover !important;
+  }
+  html:not([data-fm-player-pos="bottom"]) #app > div.fixed.bottom-0 footer .grid > div:nth-child(1) > div:last-child {
+    width: 100% !important;
+    text-align: center !important;
+  }
+  html:not([data-fm-player-pos="bottom"]) #app > div.fixed.bottom-0 footer .grid > div:nth-child(1) > div:last-child > div:first-child {
+    justify-content: center !important;
+  }
+  html:not([data-fm-player-pos="bottom"]) #app > div.fixed.bottom-0 footer .grid > div:nth-child(1) > div:last-child > div:first-child > div:first-child {
+    font-size: 21px !important;
+    font-weight: 700 !important;
+    line-height: 1.25 !important;
+    letter-spacing: -0.2px !important;
+    text-align: center !important;
+  }
+  html:not([data-fm-player-pos="bottom"]) #app > div.fixed.bottom-0 footer .grid > div:nth-child(1) > div:last-child > div:last-child {
+    justify-content: center !important;
+    text-align: center !important;
+    font-size: 14px !important;
+    margin-top: 6px !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
+  }
+  /* cell 2: transport controls */
+  html:not([data-fm-player-pos="bottom"]) #app > div.fixed.bottom-0 footer .grid > div:nth-child(2) {
+    order: 3;
+    margin: 2px 0 0 !important;
+    width: 100% !important;
+    justify-content: center !important;
+    gap: 10px !important;
+  }
+  html:not([data-fm-player-pos="bottom"]) #app > div.fixed.bottom-0 footer .grid > div:nth-child(2) > button {
+    width: 46px !important;
+    height: 46px !important;
+    color: rgb(var(--my-on-surface-variant)) !important;
+  }
+  html:not([data-fm-player-pos="bottom"]) #app > div.fixed.bottom-0 footer .grid > div:nth-child(2) > button:hover {
+    background-color: rgb(var(--my-on-surface) / 0.08) !important;
+    color: rgb(var(--my-on-surface)) !important;
+  }
+  html:not([data-fm-player-pos="bottom"]) #app > div.fixed.bottom-0 footer .grid > div:nth-child(2) > button:nth-child(3) {
+    width: 62px !important;
+    height: 62px !important;
+    margin: 0 6px !important;
+    background-color: rgb(var(--my-primary)) !important;
+    color: rgb(var(--my-on-primary)) !important;
+    box-shadow: var(--my-elev-2) !important;
+  }
+  html:not([data-fm-player-pos="bottom"]) #app > div.fixed.bottom-0 footer .grid > div:nth-child(2) > button:nth-child(3):hover {
+    background-color: rgb(var(--my-primary) / 0.9) !important;
+    color: rgb(var(--my-on-primary)) !important;
+    transform: scale(1.05);
+  }
+  html:not([data-fm-player-pos="bottom"]) #app > div.fixed.bottom-0 footer .grid > div:nth-child(2) > button:nth-child(3) svg {
+    width: 26px !important;
+    height: 26px !important;
+  }
+  /* cell 3: extra actions + time */
+  html:not([data-fm-player-pos="bottom"]) #app > div.fixed.bottom-0 footer .grid > div:nth-child(3) {
+    order: 4;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 4px !important;
+    margin-top: 8px !important;
+    width: 100% !important;
+  }
+  html:not([data-fm-player-pos="bottom"]) #app > div.fixed.bottom-0 footer .grid > div:nth-child(3) > div:first-child {
+    order: 2;
+  }
+  html:not([data-fm-player-pos="bottom"]) #app > div.fixed.bottom-0 footer .grid > div:nth-child(3) > div:last-child {
+    order: 1;
+    justify-content: center !important;
+    gap: 4px !important;
+  }
+  html:not([data-fm-player-pos="bottom"]) #app > div.fixed.bottom-0 footer .grid > div:nth-child(3) button {
+    width: 40px !important;
+    height: 40px !important;
+    color: rgb(var(--my-on-surface-variant)) !important;
+  }
+  html:not([data-fm-player-pos="bottom"]) #app > div.fixed.bottom-0 footer .grid > div:nth-child(3) button:hover {
+    background-color: rgb(var(--my-primary) / 0.1) !important;
+    color: rgb(var(--my-primary)) !important;
+  }
+  html:not([data-fm-player-pos="bottom"]) #app > div.fixed.bottom-0 footer .grid > div:nth-child(3) .text-xs {
+    font-size: 12px !important;
+    color: rgb(var(--my-on-surface-variant)) !important;
+  }
+}
+
+/* ---------- compact layout: floating bottom dock ---------- */
+@media (max-width: 1239px) {
+  .player-shell > div.flex-1 {
+    margin-bottom: 88px !important;
+  }
+  #app > div.fixed.bottom-0 {
+    left: 96px !important;
+    right: 12px !important;
+  }
+  #app > div.fixed.bottom-0 > footer {
+    margin: 0 0 12px 0 !important;
+  }
+}
+
+
+/* ---------- fixed window controls: always visible at the top-right corner ---------- */
+.fm-orig-window-controls {
+  display: none !important;
+}
+#fm-window-controls {
+  position: fixed !important;
+  top: 10px !important;
+  right: 10px !important;
+  z-index: 100000 !important;
+  display: flex !important;
+  align-items: center;
+  gap: 5px;
+  padding: 4px;
+  border-radius: 999px;
+  background-color: rgb(var(--my-surface-container-high) / 0.96) !important;
+  box-shadow:
+    inset 0 0 0 1px rgb(var(--my-outline-variant) / 0.35),
+    var(--my-elev-1) !important;
+  -webkit-app-region: no-drag;
+  pointer-events: auto !important;
+}
+#fm-window-controls .fm-wc-btn {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: rgb(var(--my-on-surface-variant));
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition:
+    background-color 0.18s var(--my-ease),
+    color 0.18s var(--my-ease);
+  -webkit-app-region: no-drag;
+}
+#fm-window-controls .fm-wc-btn svg {
+  width: 15px !important;
+  height: 15px !important;
+}
+#fm-window-controls .fm-wc-btn:hover {
+  background-color: rgb(var(--my-on-surface) / 0.1);
+  color: rgb(var(--my-on-surface));
+}
+#fm-window-controls .fm-wc-btn.fm-wc-close:hover {
+  background-color: rgb(var(--my-error-container));
+  color: rgb(var(--my-on-error-container));
+}
+
+/* full player: use the player's own controls (inside its no-drag group) so real clicks work under the drag region */
+body:has(.player-panel:not([style*="display: none"])) #fm-window-controls {
+  display: none !important;
+}
+.player-panel .fm-orig-window-controls {
+  display: flex !important;
+  align-items: center !important;
+  gap: 5px !important;
+  padding: 4px !important;
+  border-radius: 999px !important;
+  background-color: rgb(var(--my-surface-container-high) / 0.94) !important;
+  box-shadow:
+    inset 0 0 0 1px rgb(var(--my-outline-variant) / 0.35),
+    var(--my-elev-1) !important;
+  -webkit-app-region: no-drag !important;
+}
+.player-panel > div.absolute.top-0 .fm-orig-window-controls button.window-control-button {
+  width: 32px !important;
+  height: 32px !important;
+  min-width: 32px !important;
+  padding: 0 !important;
+  border-radius: 50% !important;
+  background-color: transparent !important;
+  color: rgb(var(--my-on-surface-variant)) !important;
+  box-shadow: none !important;
+  -webkit-app-region: no-drag !important;
+}
+.player-panel > div.absolute.top-0 .fm-orig-window-controls button.window-control-button svg {
+  width: 15px !important;
+  height: 15px !important;
+}
+.player-panel > div.absolute.top-0 .fm-orig-window-controls button.window-control-button:hover {
+  background-color: rgb(var(--my-on-surface) / 0.1) !important;
+  color: rgb(var(--my-on-surface)) !important;
+}
+.player-panel > div.absolute.top-0 .fm-orig-window-controls button.window-control-button-close:hover {
+  background-color: rgb(var(--my-error-container)) !important;
+  color: rgb(var(--my-on-error-container)) !important;
+}
+/* keep window controls visible even when the player top bar fades out in immersive mode */
+.player-panel [data-player-layout="top-bar"].opacity-0 {
+  opacity: 1 !important;
+}
+.player-panel [data-player-layout="top-bar"].opacity-0 > div:first-child,
+.player-panel [data-player-layout="top-bar"].opacity-0 > div:last-child > :not(.fm-orig-window-controls) {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+.player-panel [data-player-layout="top-bar"].opacity-0 .fm-orig-window-controls {
+  opacity: 1 !important;
+  pointer-events: auto !important;
+}
+
+.player-shell header.h-16 {
+  padding: 0 142px 0 22px !important;
+}
+
+/* keep settings close button and full-player actions clear of the fixed controls */
+[role="dialog"]:is([data-fm-settings="1"], :has(.w-70 nav)) > button.s-button {
+  right: 138px !important;
+  top: 12px !important;
+}
+.player-panel > div.absolute.top-0 {
+  padding-right: 12px !important;
+}
+.player-panel > div.absolute.top-0 > div:last-child {
+  gap: 6px !important;
+}
+
+/* ---------- player position: left supporting pane & bottom dock on wide screens ---------- */
+@media (min-width: 1240px) {
+  html:not([data-fm-player-pos="bottom"]):not([data-fm-player-pos="left"]) .player-shell {
+    padding-right: 372px !important;
+  }
+  html:not([data-fm-player-pos="bottom"]):not([data-fm-player-pos="left"]) .player-shell header.h-16 {
+    padding-right: 22px !important;
+  }
+  html[data-fm-player-pos="left"] .player-shell {
+    padding-left: 468px !important;
+    padding-right: 0 !important;
+  }
+  html[data-fm-player-pos="left"] #app > div.fixed.bottom-0 {
+    left: 108px !important;
+    right: auto !important;
+  }
+  html[data-fm-player-pos="bottom"] .player-shell > div.flex-1 {
+    margin-bottom: 88px !important;
+  }
+  html[data-fm-player-pos="bottom"] #app > div.fixed.bottom-0 {
+    left: 96px !important;
+    right: 12px !important;
+  }
+  html[data-fm-player-pos="bottom"] #app > div.fixed.bottom-0 > footer {
+    margin: 0 0 12px 0 !important;
+  }
+}
+
+/* ---------- mobile navigation bar + drawer backdrop (hidden on desktop) ---------- */
+#fm-mobile-nav,
+#fm-nav-backdrop {
+  display: none !important;
+}
+
+/* ===================== phone portrait mode (<= 640px) ===================== */
+@media (max-width: 640px) {
+  .player-shell {
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+  }
+  .player-shell > div.flex-1 {
+    margin-bottom: 148px !important;
+  }
+
+  /* top app bar */
+  .player-shell header.h-16 {
+    height: 60px !important;
+    padding: 0 136px 0 8px !important;
+  }
+  .player-shell header.h-16 > div {
+    height: 60px !important;
+  }
+  .player-shell header.h-16 .flex.items-center.justify-between {
+    gap: 6px !important;
+  }
+  .player-shell header.h-16 .flex.items-center.justify-between > div {
+    gap: 6px !important;
+  }
+  .player-shell header .flex.items-center.gap-2.sm\:gap-3.min-w-0.shrink-0 {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    gap: 6px !important;
+  }
+  .player-shell header .flex.items-center.gap-2.sm\:gap-3.min-w-0.shrink-0 > button:nth-child(2) {
+    display: none !important;
+  }
+  .player-shell header .flex.items-center.gap-2.sm\:gap-3.min-w-0.shrink-0 > div.flex.items-center.gap-2.shrink-0 {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    gap: 6px !important;
+  }
+  .player-shell header .flex.items-center.gap-2.sm\:gap-3.min-w-0.shrink-0 > div.flex.items-center.gap-2.shrink-0 > button {
+    display: none !important;
+  }
+  .player-shell header button.s-button {
+    width: 38px !important;
+    height: 38px !important;
+  }
+  .player-shell header .app-no-drag.w-60 {
+    width: 100% !important;
+    max-width: none !important;
+    height: 44px !important;
+    padding-left: 14px !important;
+    border-radius: 22px !important;
+    box-shadow: none !important;
+  }
+  .player-shell header .app-no-drag.w-60 span {
+    font-size: 13px !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+  .player-shell header .flex-1.h-full.min-w-4 {
+    display: none !important;
+  }
+  .player-shell header .flex.items-center.gap-2.sm\:gap-3.shrink-0:last-child {
+    gap: 6px !important;
+  }
+  .player-shell header span.inline-flex > div.app-no-drag.rounded-full {
+    height: 40px !important;
+    padding: 0 7px 0 2px !important;
+    gap: 4px !important;
+  }
+  .player-shell header span.inline-flex > div.app-no-drag.rounded-full > span.size-8 {
+    width: 34px !important;
+    height: 34px !important;
+  }
+  .player-shell header span.inline-flex > div.app-no-drag.rounded-full > span.text-sm,
+  .player-shell header span.inline-flex > div.app-no-drag.rounded-full > svg {
+    display: none !important;
+  }
+  .player-shell header span.inline-flex > div.app-no-drag.rounded-full .fm-vip-badge {
+    height: 17px !important;
+    padding: 0 5px !important;
+    font-size: 9px !important;
+  }
+
+  /* main content */
+  .player-shell main .h-full.overflow-y-auto {
+    scrollbar-gutter: auto !important;
+  }
+  .player-shell main .h-full.overflow-y-auto::-webkit-scrollbar {
+    width: 0 !important;
+    height: 0 !important;
+  }
+  .player-shell main .mx-auto.flex.flex-col {
+    padding: 4px 16px 28px !important;
+    gap: 18px !important;
+    max-width: none !important;
+  }
+  .player-shell main h1 {
+    font-size: 26px !important;
+    letter-spacing: -0.4px !important;
+  }
+  .player-shell main header.flex.items-start.justify-between {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 12px !important;
+  }
+  .player-shell main header.flex.items-start.justify-between > div:last-child {
+    width: 100% !important;
+    justify-content: space-between !important;
+    gap: 8px !important;
+  }
+  .player-shell main section.grid.grid-cols-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+  .player-shell main section .grid.grid-cols-3 {
+    grid-template-columns: 1fr !important;
+  }
+
+  /* navigation rail becomes an off-canvas drawer */
+  .player-shell > aside.shrink-0 {
+    left: 8px !important;
+    top: 8px !important;
+    bottom: 8px !important;
+    width: 84px !important;
+    transform: translateX(-120%) !important;
+    transition:
+      transform 0.3s cubic-bezier(0.2, 0, 0, 1),
+      width 0.3s cubic-bezier(0.2, 0, 0, 1),
+      box-shadow 0.3s var(--my-ease) !important;
+    z-index: 80 !important;
+    border-radius: 28px !important;
+  }
+  html:not(.fm-nav-open) .player-shell > aside.shrink-0:hover,
+  html:not(.fm-nav-open) .player-shell > aside.shrink-0:focus-within {
+    width: 84px !important;
+    transform: translateX(-120%) !important;
+  }
+  html.fm-nav-open .player-shell > aside.shrink-0,
+  html.fm-nav-open .player-shell > aside.shrink-0:hover,
+  html.fm-nav-open .player-shell > aside.shrink-0:focus-within {
+    width: min(300px, calc(100vw - 48px)) !important;
+    transform: none !important;
+    box-shadow:
+      inset 0 0 0 1px rgb(var(--my-outline-variant) / 0.35),
+      var(--my-elev-3) !important;
+  }
+  html.fm-nav-open .player-shell > aside > div > div:first-child {
+    justify-content: flex-start !important;
+    padding-left: 26px !important;
+  }
+  html.fm-nav-open .player-shell > aside .font-logo {
+    width: auto !important;
+    opacity: 1 !important;
+    margin-left: 10px !important;
+  }
+  html.fm-nav-open .player-shell > aside nav > div.relative {
+    width: 100% !important;
+    height: 44px !important;
+    margin: 0 !important;
+    padding: 0 16px !important;
+    justify-content: flex-start !important;
+    gap: 12px !important;
+  }
+  html.fm-nav-open .player-shell > aside nav > div.relative > span.flex-1 {
+    opacity: 1 !important;
+    width: auto !important;
+    max-width: none !important;
+    flex: 1 1 auto !important;
+  }
+  html.fm-nav-open .player-shell > aside nav > div.max-h-0 {
+    display: block !important;
+    max-height: 44px !important;
+    opacity: 1 !important;
+    overflow: visible !important;
+  }
+  html.fm-nav-open .player-shell > aside nav > [data-menu-key*="/playlist/"] {
+    display: flex !important;
+  }
+  html.fm-nav-open .player-shell > aside nav > div.max-h-0 > div {
+    padding-left: 14px !important;
+    padding-right: 8px !important;
+  }
+  #fm-nav-backdrop {
+    display: none !important;
+    position: fixed !important;
+    inset: 0 !important;
+    z-index: 70 !important;
+    background-color: rgb(var(--my-scrim) / 0.32) !important;
+  }
+  html.fm-nav-open #fm-nav-backdrop {
+    display: block !important;
+  }
+
+  /* bottom navigation bar */
+  #fm-mobile-nav {
+    position: fixed !important;
+    left: 8px !important;
+    right: 8px !important;
+    bottom: 8px !important;
+    height: 62px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-around !important;
+    padding: 4px 6px !important;
+    border-radius: 26px !important;
+    background-color: rgb(var(--my-surface-container) / 0.98) !important;
+    box-shadow:
+      inset 0 0 0 1px rgb(var(--my-outline-variant) / 0.35),
+      var(--my-elev-2) !important;
+    z-index: 46 !important;
+    box-sizing: border-box !important;
+    -webkit-app-region: no-drag;
+  }
+  #fm-mobile-nav .fm-mnav-item {
+    flex: 1 1 0 !important;
+    min-width: 0 !important;
+    height: 54px !important;
+    padding: 0 !important;
+    border: none !important;
+    background: transparent !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 2px !important;
+    color: rgb(var(--my-on-surface-variant)) !important;
+    font-family: var(--my-font) !important;
+    cursor: pointer !important;
+    border-radius: 18px !important;
+    -webkit-app-region: no-drag;
+  }
+  #fm-mobile-nav .fm-mnav-icon {
+    width: 52px !important;
+    height: 30px !important;
+    border-radius: 999px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    transition:
+      background-color 0.2s var(--my-ease),
+      color 0.2s var(--my-ease) !important;
+  }
+  #fm-mobile-nav .fm-mnav-icon svg {
+    width: 21px !important;
+    height: 21px !important;
+  }
+  #fm-mobile-nav .fm-mnav-label {
+    font-size: 11px !important;
+    line-height: 1.15 !important;
+    font-weight: 500 !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    max-width: 100% !important;
+  }
+  #fm-mobile-nav .fm-mnav-item.is-active {
+    color: rgb(var(--my-on-surface)) !important;
+  }
+  #fm-mobile-nav .fm-mnav-item.is-active .fm-mnav-icon {
+    background-color: rgb(var(--my-secondary-container)) !important;
+    color: rgb(var(--my-on-secondary-container)) !important;
+  }
+  #fm-mobile-nav .fm-mnav-item.is-active .fm-mnav-label {
+    font-weight: 700 !important;
+  }
+
+  /* mini player above the bottom navigation bar (compact footer variant) */
+  #app > div.fixed.bottom-0 {
+    left: 8px !important;
+    right: 8px !important;
+    bottom: 76px !important;
+    top: auto !important;
+    width: auto !important;
+    z-index: 44 !important;
+    pointer-events: auto !important;
+  }
+  #app > div.fixed.bottom-0 > footer {
+    height: 62px !important;
+    margin: 0 !important;
+    border-radius: 22px !important;
+    border: none !important;
+    background-color: rgb(var(--my-surface-container-high) / 0.98) !important;
+    box-shadow:
+      inset 0 0 0 1px rgb(var(--my-outline-variant) / 0.3),
+      var(--my-elev-2) !important;
+    overflow: hidden !important;
+    animation: none !important;
+  }
+  #app > div.fixed.bottom-0 > footer > div.relative {
+    height: 100% !important;
+    padding: 0 8px !important;
+    gap: 4px !important;
+    align-items: center !important;
+  }
+  /* info: cover + title + progress */
+  #app > div.fixed.bottom-0 > footer > div.relative > div:nth-child(2) {
+    order: 1 !important;
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    gap: 4px !important;
+    padding: 4px 0 0 !important;
+  }
+  #app > div.fixed.bottom-0 > footer > div.relative > div:nth-child(2) > div:first-child {
+    gap: 8px !important;
+  }
+  #app > div.fixed.bottom-0 > footer > div.relative > div:nth-child(2) > div:first-child > div:first-child {
+    gap: 8px !important;
+  }
+  #app > div.fixed.bottom-0 > footer .size-10.rounded-lg,
+  #app > div.fixed.bottom-0 > footer .size-10.rounded-lg > div {
+    width: 42px !important;
+    height: 42px !important;
+    border-radius: 14px !important;
+  }
+  #app > div.fixed.bottom-0 > footer > div.relative > div:nth-child(2) .font-bold,
+  #app > div.fixed.bottom-0 > footer > div.relative > div:nth-child(2) .font-semibold {
+    font-size: 14px !important;
+    line-height: 1.25 !important;
+  }
+  #app > div.fixed.bottom-0 > footer > div.relative > div:nth-child(2) .text-xs {
+    font-size: 11px !important;
+  }
+  #app > div.fixed.bottom-0 > footer > div.relative > div:nth-child(2) button:not(.fm-mini-like) {
+    display: none !important;
+  }
+  /* like button next to the song title in the mini player */
+  #app > div.fixed.bottom-0 > footer > div.relative > div:nth-child(2) button.fm-mini-like {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 28px !important;
+    height: 28px !important;
+    min-width: 28px !important;
+    padding: 0 !important;
+    margin-left: 2px !important;
+    border-radius: 50% !important;
+    background: transparent !important;
+    color: rgb(var(--my-on-surface-variant)) !important;
+    box-shadow: none !important;
+    flex: 0 0 auto !important;
+  }
+  #app > div.fixed.bottom-0 > footer > div.relative > div:nth-child(2) button.fm-mini-like svg {
+    width: 17px !important;
+    height: 17px !important;
+  }
+  #app > div.fixed.bottom-0 > footer > div.relative > div:nth-child(2) button.fm-mini-like:active {
+    transform: scale(0.9);
+  }
+  #app > div.fixed.bottom-0 > footer > div.relative > div:nth-child(2) button.fm-mini-like:has(.s-icon-swap:first-child:not(.s-icon-swap-hidden)) {
+    color: rgb(var(--my-primary)) !important;
+  }
+  #app > div.fixed.bottom-0 > footer > div.relative > div:nth-child(2) button.fm-mini-like:disabled {
+    opacity: 0.4 !important;
+  }
+  #app > div.fixed.bottom-0 > footer .s-slider {
+    height: 3px !important;
+    margin-top: 4px !important;
+  }
+  #app > div.fixed.bottom-0 > footer .s-slider-hitbox {
+    display: flex !important;
+    height: 3px !important;
+  }
+  #app > div.fixed.bottom-0 > footer .s-slider-track,
+  #app > div.fixed.bottom-0 > footer .s-slider-fill {
+    height: 3px !important;
+  }
+  #app > div.fixed.bottom-0 > footer .s-slider-thumb {
+    display: none !important;
+  }
+  #app > div.fixed.bottom-0 > footer .s-slider-popover {
+    display: none !important;
+  }
+  /* transport controls */
+  #app > div.fixed.bottom-0 > footer > div.relative > div:first-child {
+    order: 2 !important;
+    flex: 0 0 auto !important;
+    gap: 0 !important;
+  }
+  #app > div.fixed.bottom-0 > footer > div.relative > div:first-child > button {
+    width: 34px !important;
+    height: 34px !important;
+    color: rgb(var(--my-on-surface-variant)) !important;
+  }
+  #app > div.fixed.bottom-0 > footer > div.relative > div:first-child > button:nth-child(1),
+  #app > div.fixed.bottom-0 > footer > div.relative > div:first-child > button:nth-child(5) {
+    display: none !important;
+  }
+  #app > div.fixed.bottom-0 > footer > div.relative > div:first-child > button:nth-child(3) {
+    width: 44px !important;
+    height: 44px !important;
+    margin: 0 2px !important;
+    background-color: rgb(var(--my-primary)) !important;
+    color: rgb(var(--my-on-primary)) !important;
+    box-shadow: none !important;
+  }
+  #app > div.fixed.bottom-0 > footer > div.relative > div:first-child > button:nth-child(3) svg {
+    width: 20px !important;
+    height: 20px !important;
+  }
+  /* hide extra actions */
+  #app > div.fixed.bottom-0 > footer > div.relative > div:last-child {
+    display: none !important;
+  }
+
+  /* settings dialog: horizontal category tabs + full width content */
+  [role="dialog"]:is([data-fm-settings="1"], :has(.w-70 nav)) > div.flex-1.min-h-0.overflow-y-auto {
+    overflow: hidden !important;
+  }
+  [role="dialog"]:is([data-fm-settings="1"], :has(.w-70 nav)) .flex.h-full.overflow-hidden {
+    flex-direction: column !important;
+    height: 100% !important;
+    overflow: hidden !important;
+  }
+  [role="dialog"]:is([data-fm-settings="1"], :has(.w-70 nav)) .w-70 {
+    width: 100% !important;
+    height: auto !important;
+    flex: 0 0 auto !important;
+    padding: 0 !important;
+    background: transparent !important;
+    border: none !important;
+    position: relative !important;
+  }
+  [role="dialog"]:is([data-fm-settings="1"], :has(.w-70 nav)) .w-70 > h2 {
+    position: absolute !important;
+    left: 18px !important;
+    top: 16px !important;
+    margin: 0 !important;
+    font-size: 20px !important;
+    z-index: 5 !important;
+  }
+  [role="dialog"]:is([data-fm-settings="1"], :has(.w-70 nav)) .w-70 > p,
+  [role="dialog"]:is([data-fm-settings="1"], :has(.w-70 nav)) .w-70 > div.relative.mb-4,
+  [role="dialog"]:is([data-fm-settings="1"], :has(.w-70 nav)) .w-70 > div.shrink-0.mt-auto {
+    display: none !important;
+  }
+  [role="dialog"]:is([data-fm-settings="1"], :has(.w-70 nav)) .w-70 > div.flex-1.min-h-0.overflow-y-auto {
+    flex: none !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    padding: 58px 12px 8px !important;
+    margin: 0 !important;
+    scrollbar-width: none !important;
+  }
+  [role="dialog"]:is([data-fm-settings="1"], :has(.w-70 nav)) .w-70 > div.flex-1.min-h-0.overflow-y-auto::-webkit-scrollbar {
+    display: none !important;
+  }
+  [role="dialog"]:is([data-fm-settings="1"], :has(.w-70 nav)) .w-70 nav {
+    flex-direction: row !important;
+    gap: 6px !important;
+    width: max-content !important;
+  }
+  [role="dialog"]:is([data-fm-settings="1"], :has(.w-70 nav)) .w-70 nav > div {
+    height: 36px !important;
+    padding: 0 12px !important;
+    gap: 6px !important;
+    border-radius: 999px !important;
+    flex-shrink: 0 !important;
+    font-size: 13px !important;
+  }
+  [role="dialog"]:is([data-fm-settings="1"], :has(.w-70 nav)) .w-70 nav > div svg {
+    width: 16px !important;
+    height: 16px !important;
+  }
+  [role="dialog"]:is([data-fm-settings="1"], :has(.w-70 nav)) > button.s-button {
+    right: 136px !important;
+    top: 10px !important;
+    width: 40px !important;
+    height: 40px !important;
+  }
+  [role="dialog"]:is([data-fm-settings="1"], :has(.w-70 nav)) > div > div > div.flex-1.overflow-y-auto {
+    padding: 14px 16px 30px !important;
+  }
+  [role="dialog"]:is([data-fm-settings="1"], :has(.w-70 nav)) > div > div > div.flex-1.overflow-y-auto h3 {
+    font-size: 16px !important;
+  }
+
+  /* full player on phone */
+  .player-panel > div.absolute.top-0 {
+    height: 56px !important;
+    padding-right: 12px !important;
+  }
+  .player-panel > div.absolute.top-0 > div:last-child {
+    gap: 6px !important;
+  }
+  .player-panel > div.absolute.top-0 button.s-button {
+    width: 36px !important;
+    height: 36px !important;
+  }
+  .player-panel > div.absolute.top-14 {
+    top: 52px !important;
+    bottom: 92px !important;
+  }
+  /* classic layout: cover column only shows when the player is in cover mode (centered by JS) */
+  .player-panel > div.absolute.top-14 > div.absolute.inset-y-0.left-0.flex.items-center.justify-center:not([class*="w-[45%]"]) {
+    display: none !important;
+  }
+  .player-panel > div.absolute.top-14 > div.absolute.inset-y-0.left-0.flex.items-center.justify-center:not([class*="w-[45%]"])[style*="translateX"] {
+    display: flex !important;
+  }
+  .player-panel > div.absolute.top-14 > div.absolute.inset-y-0.left-0.flex.items-center.justify-center:not([class*="w-[45%]"])[style*="translateX"] > div {
+    width: min(72vw, 300px) !important;
+    flex: 0 0 auto !important;
+    transform: translateY(-44px) !important;
+  }
+  /* classic / fullCover / apple lyric column: full width on phone */
+  .player-panel > div.absolute.top-14 > div.group.absolute.inset-y-0.right-0 {
+    left: 0 !important;
+    right: 0 !important;
+    width: 100% !important;
+    padding: 0 18px !important;
+  }
+  /* fullLyric layout: lyric column was hidden by the old first-child rule */
+  .player-panel > div.absolute.top-14 > div.group.absolute.inset-0.px-20 {
+    display: flex !important;
+    padding: 0 20px !important;
+  }
+  /* fullCover layout on phone: cover as a centered hero card above title + lyrics */
+  .player-panel > div.absolute.inset-y-0.left-0.-z-1 {
+    right: auto !important;
+    top: 52px !important;
+    bottom: auto !important;
+    width: 100% !important;
+    height: 296px !important;
+    z-index: 0 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+  .player-panel > div.absolute.inset-y-0.left-0.-z-1 .full-cover {
+    -webkit-mask-image: none !important;
+    mask-image: none !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+  .player-panel > div.absolute.inset-y-0.left-0.-z-1 .full-cover > div {
+    position: relative !important;
+    inset: auto !important;
+    width: 232px !important;
+    height: 232px !important;
+    border-radius: 28px !important;
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.28) !important;
+  }
+  .player-panel:has(> div.absolute.inset-y-0.left-0.-z-1) > div.absolute.top-14 {
+    top: 356px !important;
+  }
+  /* apple layout cover column: show only when centered (cover mode / no lyrics) */
+  .player-panel > div.absolute.top-14 > div.absolute.inset-y-0.left-0[class*="w-[45%]"] {
+    display: none !important;
+  }
+  .player-panel > div.absolute.top-14 > div.absolute.inset-y-0.left-0[class*="w-[45%]"][style*="translateX"] {
+    display: flex !important;
+  }
+  .player-panel > div.absolute.top-14 > div.absolute.inset-y-0.left-0[class*="w-[45%]"][style*="translateX"] > div {
+    width: min(78vw, 300px) !important;
+    flex: 0 0 auto !important;
+    gap: 20px !important;
+  }
+  .player-panel div.absolute.right-3.top-1\/2 {
+    display: none !important;
+  }
+  /* queue overlay full width on phone */
+  .player-panel > div.absolute.top-14 > div.absolute.inset-y-0.right-0[class*="w-1/2"]:not(.group),
+  .player-panel > div.absolute.top-14 > div.absolute.inset-y-0.right-0[class*="w-[55%]"]:not(.group) {
+    left: 0 !important;
+    right: 0 !important;
+    width: 100% !important;
+    padding: 8px 12px !important;
+  }
+  /* title / artist header inside lyric layouts */
+  .player-panel > div.absolute.top-14 div.shrink-0.pt-2.pb-6 {
+    padding: 0 0 10px 0 !important;
+  }
+  .player-panel {
+    --amll-lp-font-size: clamp(24px, 7.5vw, 34px) !important;
+  }
+  .player-panel > div.absolute.bottom-0 {
+    height: 88px !important;
+    padding: 0 12px !important;
+    gap: 4px !important;
+  }
+  .player-panel > div.absolute.bottom-0 > div:first-child {
+    flex: 0 0 auto !important;
+    width: auto !important;
+    gap: 0 !important;
+  }
+  .player-panel > div.absolute.bottom-0 > div:first-child > button:first-child {
+    width: 40px !important;
+    height: 40px !important;
+  }
+  .player-panel > div.absolute.bottom-0 > div:first-child > button:not(:first-child),
+  .player-panel > div.absolute.bottom-0 > div:first-child > div {
+    display: none !important;
+  }
+  .player-panel > div.absolute.bottom-0 > div:nth-child(2) {
+    flex: 1 1 auto !important;
+    width: auto !important;
+    min-width: 0 !important;
+    gap: 2px !important;
+  }
+  .player-panel > div.absolute.bottom-0 > div:nth-child(2) > div:first-child {
+    gap: 4px !important;
+  }
+  .player-panel > div.absolute.bottom-0 > div:nth-child(2) > div:first-child button.s-button {
+    width: 42px !important;
+    height: 42px !important;
+  }
+  .player-panel > div.absolute.bottom-0 > div:last-child {
+    display: none !important;
+  }
+  /* liked songs / song list rows on phone */
+  .player-shell main div.flex.items-center.gap-3.text-sm.text-on-surface-variant\/60.pl-3.pr-6.mx-3.h-10 {
+    margin-left: 8px !important;
+    margin-right: 8px !important;
+    padding-left: 10px !important;
+    padding-right: 10px !important;
+    gap: 8px !important;
+  }
+  .player-shell main div.flex.items-center.gap-3.text-sm.text-on-surface-variant\/60.pl-3.pr-6.mx-3.h-10 > div:nth-child(1) {
+    width: 20px !important;
+  }
+  .player-shell main div.flex.items-center.gap-3.text-sm.text-on-surface-variant\/60.pl-3.pr-6.mx-3.h-10 > div:nth-child(3),
+  .player-shell main div.flex.items-center.gap-3.text-sm.text-on-surface-variant\/60.pl-3.pr-6.mx-3.h-10 > div:nth-child(4) {
+    display: none !important;
+  }
+  .player-shell main div.flex.items-center.gap-3.text-sm.text-on-surface-variant\/60.pl-3.pr-6.mx-3.h-10 > div:nth-child(5) {
+    width: 42px !important;
+  }
+  .player-shell main .group.flex.items-center.gap-3.pl-3.pr-6.h-19 {
+    padding-left: 10px !important;
+    padding-right: 10px !important;
+    gap: 8px !important;
+  }
+  .player-shell main .group.flex.items-center.gap-3.pl-3.pr-6.h-19 > div:nth-child(1) {
+    width: 20px !important;
+  }
+  .player-shell main .group.flex.items-center.gap-3.pl-3.pr-6.h-19 > div:nth-child(2) {
+    gap: 8px !important;
+  }
+  .player-shell main .group.flex.items-center.gap-3.pl-3.pr-6.h-19 > div:nth-child(2) > div:first-child {
+    width: 44px !important;
+    height: 44px !important;
+    border-radius: 12px !important;
+  }
+  .player-shell main .group.flex.items-center.gap-3.pl-3.pr-6.h-19 > div:nth-child(3) {
+    display: none !important;
+  }
+  .player-shell main .group.flex.items-center.gap-3.pl-3.pr-6.h-19 > div:nth-child(4) {
+    width: 36px !important;
+  }
+  .player-shell main .group.flex.items-center.gap-3.pl-3.pr-6.h-19 > div:nth-child(4) button {
+    width: 30px !important;
+    height: 30px !important;
+  }
+  .player-shell main .group.flex.items-center.gap-3.pl-3.pr-6.h-19 > div:nth-child(5) {
+    width: 42px !important;
+    font-size: 12px !important;
+  }
+}
+
+/* Settings top-left back button styles live in the final "settings header polish" block. */
+
+
+/* ===================== permanently expanded sidebar (setting) ===================== */
+@media (min-width: 641px) {
+  html[data-fm-sidebar-expanded="1"] .player-shell {
+    padding-left: 316px !important;
+  }
+  html[data-fm-sidebar-expanded="1"] .player-shell > aside.shrink-0,
+  html[data-fm-sidebar-expanded="1"] .player-shell > aside.shrink-0:hover,
+  html[data-fm-sidebar-expanded="1"] .player-shell > aside.shrink-0:focus-within {
+    width: 292px !important;
+  }
+  html[data-fm-sidebar-expanded="1"] .player-shell > aside > div > div:first-child {
+    justify-content: flex-start !important;
+    padding-left: 26px !important;
+  }
+  html[data-fm-sidebar-expanded="1"] .player-shell > aside .font-logo {
+    width: auto !important;
+    opacity: 1 !important;
+    margin-left: 10px !important;
+  }
+  html[data-fm-sidebar-expanded="1"] .player-shell > aside nav > div.relative {
+    width: 100% !important;
+    height: 44px !important;
+    margin: 0 !important;
+    padding: 0 16px !important;
+    justify-content: flex-start !important;
+    gap: 12px !important;
+  }
+  html[data-fm-sidebar-expanded="1"] .player-shell > aside nav > div.relative > span.flex-1 {
+    opacity: 1 !important;
+    width: auto !important;
+    max-width: none !important;
+    flex: 1 1 auto !important;
+  }
+  html[data-fm-sidebar-expanded="1"] .player-shell > aside nav > div.max-h-0 {
+    display: block !important;
+    max-height: 44px !important;
+    opacity: 1 !important;
+    overflow: visible !important;
+  }
+  html[data-fm-sidebar-expanded="1"] .player-shell > aside nav > [data-menu-key*="/playlist/"] {
+    display: flex !important;
+  }
+  html[data-fm-sidebar-expanded="1"] .player-shell > aside nav > div.max-h-0 > div {
+    padding-left: 14px !important;
+    padding-right: 8px !important;
+  }
+}
+@media (min-width: 641px) and (max-width: 1239px) {
+  html[data-fm-sidebar-expanded="1"] #app > div.fixed.bottom-0 {
+    left: 316px !important;
+    right: 12px !important;
+  }
+}
+@media (min-width: 1240px) {
+  html[data-fm-sidebar-expanded="1"][data-fm-player-pos="left"] .player-shell {
+    padding-left: 676px !important;
+    padding-right: 0 !important;
+  }
+  html[data-fm-sidebar-expanded="1"][data-fm-player-pos="left"] #app > div.fixed.bottom-0 {
+    left: 316px !important;
+    right: auto !important;
+  }
+  html[data-fm-sidebar-expanded="1"][data-fm-player-pos="bottom"] #app > div.fixed.bottom-0 {
+    left: 316px !important;
+    right: 12px !important;
+  }
+}
+
+/* narrow wide-screen layout with expanded sidebar: keep hero card and header clean */
+@media (min-width: 1240px) and (max-width: 1500px) {
+  html[data-fm-sidebar-expanded="1"]:not([data-fm-player-pos="bottom"]) .player-shell main div.flex.items-stretch > ul.w-80 {
+    display: none !important;
+  }
+  html[data-fm-sidebar-expanded="1"][data-fm-player-pos="left"] .player-shell header span.inline-flex > div.app-no-drag.rounded-full > span.text-sm,
+  html[data-fm-sidebar-expanded="1"][data-fm-player-pos="left"] .player-shell header span.inline-flex > div.app-no-drag.rounded-full > svg {
+    display: none !important;
+  }
+  html[data-fm-sidebar-expanded="1"][data-fm-player-pos="left"] .player-shell header .app-no-drag.w-60 {
+    width: clamp(130px, 20vw, 220px) !important;
+  }
+}
+
+@media (min-width: 1240px) and (max-width: 1500px) {
+  html[data-fm-sidebar-expanded="1"][data-fm-player-pos="left"] .player-shell header .flex.items-center.justify-between > div:first-child > div.flex.items-center.gap-2.shrink-0 > button {
+    display: none !important;
+  }
+  html[data-fm-sidebar-expanded="1"][data-fm-player-pos="left"] .player-shell header .app-no-drag.w-60 {
+    width: 140px !important;
+    min-width: 0 !important;
+  }
+}
+
+/* ===================== phone detail pages & search dialog typography fixes ===================== */
+@media (max-width: 640px) {
+  /* top-anchored search dialog */
+  div.fixed.left-1\/2.-translate-x-1\/2[class*="animate-dialog-in-top"] {
+    left: 8px !important;
+    right: 8px !important;
+    width: auto !important;
+    max-width: none !important;
+    transform: none !important;
+    top: 68px !important;
+    bottom: 88px !important;
+    max-height: none !important;
+  }
+  /* detail page header (playlist / album / artist) */
+  .player-shell main > div.flex.flex-col.h-full > div.shrink-0.px-5.pb-2 {
+    padding-left: 16px !important;
+    padding-right: 16px !important;
+  }
+  .player-shell main div.shrink-0.px-5.pb-2 > div.flex.mt-2:not(.justify-between) {
+    gap: 16px !important;
+    align-items: flex-start !important;
+  }
+  .player-shell main div.shrink-0.px-5.pb-2 > div.flex.mt-2:not(.justify-between) > div:first-child {
+    width: 128px !important;
+    height: 128px !important;
+    border-radius: 20px !important;
+  }
+  .player-shell main div.shrink-0.px-5.pb-2 > div.flex.mt-2:not(.justify-between) > div:first-child img {
+    border-radius: 20px !important;
+  }
+  .player-shell main div.shrink-0.px-5.pb-2 > div.flex.mt-2:not(.justify-between) > div:last-child {
+    min-height: 128px !important;
+  }
+  .player-shell main div.shrink-0.px-5.pb-2 .flex.min-w-0.items-center.gap-3 > div.flex.shrink-0.items-center.gap-1.text-primary {
+    display: none !important;
+  }
+  .player-shell main div.shrink-0.px-5.pb-2 h1.truncate {
+    white-space: normal !important;
+    overflow: hidden !important;
+    text-overflow: clip !important;
+    display: -webkit-box !important;
+    -webkit-line-clamp: 2 !important;
+    -webkit-box-orient: vertical !important;
+    font-size: 22px !important;
+    line-height: 1.25 !important;
+  }
+  .player-shell main div.shrink-0.px-5.pb-2 .flex.items-center.gap-3.text-sm.leading-none {
+    flex-wrap: wrap !important;
+    row-gap: 4px !important;
+    column-gap: 8px !important;
+    font-size: 12px !important;
+  }
+  .player-shell main div.shrink-0.px-5.pb-2 .flex.items-center.gap-3.text-sm.leading-none > span:first-child {
+    flex: 0 1 auto !important;
+    min-width: 0 !important;
+  }
+  .player-shell main div.shrink-0.px-5.pb-2 .mt-auto.flex.items-center.justify-between {
+    gap: 8px !important;
+  }
+  .player-shell main div.shrink-0.px-5.pb-2 .mt-auto.flex.items-center.justify-between > div:first-child {
+    gap: 8px !important;
+    flex-shrink: 0 !important;
+  }
+  .player-shell main div.shrink-0.px-5.pb-2 .mt-auto.flex.items-center.justify-between > div:first-child > button:first-child {
+    white-space: nowrap !important;
+    flex-shrink: 0 !important;
+    padding-left: 14px !important;
+    padding-right: 14px !important;
+  }
+  .player-shell main div.shrink-0.px-5.pb-2 .mt-auto.flex.items-center.justify-between > div.text-on-surface.border {
+    display: none !important;
+  }
+}
+
+@media (max-width: 640px) {
+  .player-shell main .s-button {
+    white-space: nowrap !important;
+  }
+}
+
+/* ===================== settings header polish ===================== */
+[role="dialog"]:is([data-fm-settings="1"], :has(.w-70 nav)) > button.s-button {
+  position: absolute !important;
+  top: 21px !important;
+  right: auto !important;
+  left: 16px !important;
+  width: 44px !important;
+  height: 44px !important;
+  padding: 0 !important;
+  gap: 0 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  border-radius: 999px !important;
+  background-color: transparent !important;
+  color: rgb(var(--my-on-surface-variant)) !important;
+  box-shadow: none !important;
+  transform: none !important;
+  z-index: 6 !important;
+  transition:
+    background-color 0.2s var(--my-ease),
+    color 0.2s var(--my-ease),
+    transform 0.15s var(--my-ease) !important;
+}
+/* hide the original icon wrapper completely so it cannot offset the arrow */
+[role="dialog"]:is([data-fm-settings="1"], :has(.w-70 nav)) > button.s-button > span,
+[role="dialog"]:is([data-fm-settings="1"], :has(.w-70 nav)) > button.s-button svg {
+  display: none !important;
+}
+[role="dialog"]:is([data-fm-settings="1"], :has(.w-70 nav)) > button.s-button::before {
+  content: '';
+  display: block;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  margin: 0 !important;
+  background-color: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='black' d='M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='black' d='M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+[role="dialog"]:is([data-fm-settings="1"], :has(.w-70 nav)) > button.s-button:hover {
+  background-color: rgb(var(--my-on-surface) / 0.08) !important;
+  color: rgb(var(--my-on-surface)) !important;
+  transform: none !important;
+}
+[role="dialog"]:is([data-fm-settings="1"], :has(.w-70 nav)) > button.s-button:active {
+  background-color: rgb(var(--my-on-surface) / 0.12) !important;
+  transform: scale(0.94) !important;
+}
+[role="dialog"]:is([data-fm-settings="1"], :has(.w-70 nav)) > button.s-button:focus-visible {
+  outline: none !important;
+  background-color: rgb(var(--my-primary) / 0.12) !important;
+  color: rgb(var(--my-primary)) !important;
+  box-shadow: none !important;
+}
+[role="dialog"]:is([data-fm-settings="1"], :has(.w-70 nav)) .w-70 > h2 {
+  padding-left: 50px !important;
+  font-size: 28px !important;
+  line-height: 34px !important;
+  margin-bottom: 3px !important;
+}
+[role="dialog"]:is([data-fm-settings="1"], :has(.w-70 nav)) .w-70 > p {
+  padding-left: 50px !important;
+  font-size: 13px !important;
+  line-height: 18px !important;
+}
+@media (max-width: 640px) {
+  [role="dialog"]:is([data-fm-settings="1"], :has(.w-70 nav)) > button.s-button {
+    top: 10px !important;
+    left: 12px !important;
+    right: auto !important;
+    width: 40px !important;
+    height: 40px !important;
+  }
+  [role="dialog"]:is([data-fm-settings="1"], :has(.w-70 nav)) > button.s-button::before {
+    width: 22px;
+    height: 22px;
+  }
+  [role="dialog"]:is([data-fm-settings="1"], :has(.w-70 nav)) .w-70 > h2 {
+    left: 62px !important;
+    top: 16px !important;
+    padding-left: 0 !important;
+    font-size: 20px !important;
+    line-height: 28px !important;
+    margin: 0 !important;
+  }
+  [role="dialog"]:is([data-fm-settings="1"], :has(.w-70 nav)) .w-70 > p {
+    display: none !important;
+  }
+}
+
+/* ---------- full player cover-mode actions (like / share / equalizer) ---------- */
+.fm-cover-actions {
+  display: none;
+}
+#fm-snackbar {
+  position: fixed;
+  left: 50%;
+  bottom: 168px;
+  transform: translate(-50%, 10px);
+  max-width: 82vw;
+  padding: 10px 18px;
+  border-radius: 14px;
+  background-color: rgb(var(--my-inverse-surface));
+  color: rgb(var(--my-inverse-on-surface));
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.3;
+  text-align: center;
+  box-shadow: var(--my-elev-2);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s var(--my-ease), transform 0.2s var(--my-ease-emph);
+  z-index: 100001;
+}
+#fm-snackbar.is-show {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+@media (max-width: 640px) {
+  .fm-cover-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    margin-top: 14px;
+  }
+  .fm-cover-actions .fm-cover-action {
+    flex: 1 1 0;
+    min-width: 0;
+    height: 38px;
+    padding: 0 10px;
+    border: 1px solid rgb(var(--my-outline-variant) / 0.35);
+    border-radius: 999px;
+    background-color: rgb(var(--my-surface-container-high) / 0.94);
+    color: rgb(var(--my-on-surface));
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    cursor: pointer;
+    box-shadow: var(--my-elev-1);
+    transition: background-color 0.2s var(--my-ease), transform 0.15s var(--my-ease-emph);
+    -webkit-tap-highlight-color: transparent;
+  }
+  .fm-cover-actions .fm-cover-action:active {
+    transform: scale(0.95);
+  }
+  .fm-cover-actions .fm-cover-action svg {
+    width: 16px;
+    height: 16px;
+    flex: 0 0 auto;
+  }
+  .fm-cover-actions .fm-cover-action.fm-cover-like.is-liked {
+    background-color: rgb(var(--my-primary-container));
+    color: rgb(var(--my-on-primary-container));
+    border-color: transparent;
+  }
+  .fm-cover-actions .fm-cover-like .fm-ic-on {
+    display: none;
+  }
+  .fm-cover-actions .fm-cover-like.is-liked .fm-ic-on {
+    display: block;
+  }
+  .fm-cover-actions .fm-cover-like.is-liked .fm-ic-off {
+    display: none;
+  }
+}
+
+/* ---------- performance: lighter compositing / blur ---------- */
+.player-panel .bg-blur-wrap .bg-img {
+  filter: blur(30px) saturate(1.15) !important;
+}
+.player-panel .lyric-area {
+  filter: none !important;
+}
+/* hidden lyric column must never intercept clicks in cover mode */
+.player-panel > div.absolute.top-14 > div.group.opacity-0,
+.player-panel > div.absolute.top-14 > div.group.opacity-0 * {
+  pointer-events: none !important;
+}
+@media (max-width: 640px) {
+  .player-panel .bg-blur-wrap .bg-img {
+    filter: blur(22px) saturate(1.12) !important;
+  }
+  [role="dialog"]:not(.text-cover):not([data-fm-settings="1"]):not(:has(.w-70 nav)) {
+    width: calc(100vw - 20px) !important;
+    max-width: calc(100vw - 20px) !important;
+    max-height: calc(100vh - 40px) !important;
+  }
 }
