@@ -26,7 +26,7 @@
 | 我喜欢的音乐仅在线 | 移除「本地 / 在线」切换，只保留在线喜欢列表；侧栏「我的歌单」移除本地 / 在线下拉；创建歌单只创建在线歌单；状态默认 `myPlaylistSource = "online"`、`likedPageTab = "online"`。 |
 | 去掉 AI 集成 | 从设置定义中删除 `aiIntegrationCategory`，设置侧栏不再出现「AI 集成」。 |
 | 去掉桌面歌词 | 删除「桌面歌词」设置分区与字体目标、快捷键 `window.toggleDesktopLyric`（主进程与渲染端定义 / 处理器）、托盘菜单项、播放栏按钮与启动恢复逻辑；主进程 `toggleDesktopLyricWindow` 仅关闭并返回 `false`，`window:isDesktopLyricOpen` 恒返回 `false`；引导页歌词说明去掉桌面歌词文案。 |
-| 关于页 | 创作者改为本地静态列表 `liu7pro`、`szyiye`、`cangqiongya`（头像打包在应用内 `images/liu7pro.png`、`images/szyiye.png`、`images/cangqiongya.png`，离线可用，标签均为 Creator）；分区标题为「创作者 / Creator」；隐藏「更新 / 更新通道」「特别致谢」「社区与资讯」区块，保留并显示「环境信息」；保留「检查更新」「打开日志」，新增「GitHub 仓库」按钮打开 `https://github.com/liu7pro/ForeverMusic`；更新检查仓库名修正为 `liu7pro/ForeverMusic`（原误写 `Forever Music` 导致 releases.atom 404）；仓库暂无 Release 时不再报错，按「已是最新版本」处理。 |
+| 关于页 | 创作者改为本地静态列表 `liu7pro`、`szyiye`、`cangqiongya`（头像打包在应用内 `images/liu7pro.png`、`images/szyiye.png`、`images/cangqiongya.png`，离线可用，标签均为 Creator）；分区标题为「创作者 / Creator」；隐藏「更新 / 更新通道」「特别致谢」「社区与资讯」区块，保留并显示「环境信息」；保留「检查更新」「打开日志」，新增「GitHub 仓库」按钮打开 `https://github.com/liu7pro/ForeverMusic`；更新检查仓库名修正为 `liu7pro/ForeverMusic`（原误写 `Forever Music` 导致 releases.atom 404）；仓库暂无 Release 时不再报错，按「已是最新版本」处理；新增「支持」区块，点击「加入 QQ 群」打开 `https://qm.qq.com/q/YLoryjdH6s`。 |
 | 去掉导入插件 | 删除插件管理页的 `pluginManage` 导入区块，仅保留已安装列表与插件市场入口；空状态提示改为「当前没有已安装的插件」。 |
 | 去掉 Orpheus 协议 | 删除设置项 `system.system.registerOrpheusProtocol`（Orpheus 协议唤起）；主进程启动与配置变更时强制 `setOrpheusProtocolRegistered(false)`。 |
 | 修复设置下拉框无法展开 | 不再用 `!important` 覆盖全屏设置弹窗的 `z-index`。弹窗内容与遮罩同用应用动态层级（如 302，内容为后绘制兄弟节点位于遮罩之上），设置内的 Select / 下拉浮层打开时获得更高层级（303），因此「界面语言」等下拉框可正常展开并点击选择。 |
@@ -88,7 +88,7 @@ node forever-music-material-you/scripts/apply.mjs "C:\Users\wslaoliu7a\Desktop\W
 
 - 客户端：**Forever Music 1.2.1**（基于本地 1.2.1 客户端改造，Electron Windows x64）
 - 目录：`C:\Users\wslaoliu7a\Desktop\WorkSpace\ForeverMusic\ForeverMusic\ForeverMusic.exe`
-- `resources/app.asar`：19,251,118 字节，SHA-256 `e2af4b9f38f48069d6222ef6c1c9d56846a7bce02c0fce5a29647e3bfe5c9a80`
+- `resources/app.asar`：19,252,379 字节，SHA-256 `68c003652e47ac6a8794e72da10a3252c0fd63da7c2ea42120138e47b03991f9`
 - `ForeverMusic.exe`：SHA-256 `84010bba9feddeb49ed2eeef807a31d4e2c4dadc497f8262a4ed404a99990036`
 - 已实际启动验证（Electron CDP 实测）：
   - 「我喜欢的音乐」仅显示「在线」标签，无「本地」；侧栏无「本地歌单」；状态默认在线。
