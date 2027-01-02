@@ -26,7 +26,7 @@
 | 我喜欢的音乐仅在线 | 移除「本地 / 在线」切换，只保留在线喜欢列表；侧栏「我的歌单」移除本地 / 在线下拉；创建歌单只创建在线歌单；状态默认 `myPlaylistSource = "online"`、`likedPageTab = "online"`。 |
 | 去掉 AI 集成 | 从设置定义中删除 `aiIntegrationCategory`，设置侧栏不再出现「AI 集成」。 |
 | 去掉桌面歌词 | 删除「桌面歌词」设置分区与字体目标、快捷键 `window.toggleDesktopLyric`（主进程与渲染端定义 / 处理器）、托盘菜单项、播放栏按钮与启动恢复逻辑；主进程 `toggleDesktopLyricWindow` 仅关闭并返回 `false`，`window:isDesktopLyricOpen` 恒返回 `false`；引导页歌词说明去掉桌面歌词文案。 |
-| 关于页 | 创作者改为本地静态列表 `liu7pro`、`szyiye`、`cangqiongya`、`weilanlh`（头像打包在应用内 `images/liu7pro.png`、`images/szyiye.png`、`images/cangqiongya.png`、`images/weilanlh.png`，离线可用，标签均为 Creator）；分区标题为「创作者 / Creator」；隐藏「更新 / 更新通道」「特别致谢」「社区与资讯」区块，保留并显示「环境信息」；保留「检查更新」「打开日志」，新增「GitHub 仓库」按钮打开 `https://github.com/liu7pro/ForeverMusic`；更新检查仓库名修正为 `liu7pro/ForeverMusic`（原误写 `Forever Music` 导致 releases.atom 404）；仓库暂无 Release 时不再报错，按「已是最新版本」处理；新增「支持」区块，点击「加入 QQ 群」打开 `https://qm.qq.com/q/YLoryjdH6s`。 |
+| 关于页 | 创作者改为本地静态列表 `liu7pro`、`szyiye`、`cangqiongya`、`weilanlh`（头像打包在应用内 `images/liu7pro.png`、`images/szyiye.png`、`images/cangqiongya.png`、`images/weilanlh.png`，离线可用，标签均为 Creator）；分区标题为「创作者 / Creator」；隐藏「更新 / 更新通道」「特别致谢」「社区与资讯」区块，保留并显示「环境信息」；保留「检查更新」「打开日志」，新增「GitHub 仓库」按钮打开 `https://github.com/liu7pro/ForeverMusic`；更新检查仓库名修正为 `liu7pro/ForeverMusic`（原误写 `Forever Music` 导致 releases.atom 404）；仓库暂无 Release 时不再报错，按「已是最新版本」处理；新增「支持」区块，显示「加入 DomeOS Team 以获得 ForeverMusic 支持 / 点击加入 QQ 群」，点击打开 `https://qm.qq.com/q/YLoryjdH6s`；版本号统一为 1.0.0；版权信息改为 `© 2026 DomeOS Team`；应用英文字体改为 Anthropic Sans（内置 `fonts/AnthropicSans-Romans.woff2`、`fonts/AnthropicSans-Italics.woff2`，字重 300–800，中文回退现有字体）。 |
 | 去掉导入插件 | 删除插件管理页的 `pluginManage` 导入区块，仅保留已安装列表与插件市场入口；空状态提示改为「当前没有已安装的插件」。 |
 | 去掉 Orpheus 协议 | 删除设置项 `system.system.registerOrpheusProtocol`（Orpheus 协议唤起）；主进程启动与配置变更时强制 `setOrpheusProtocolRegistered(false)`。 |
 | 修复设置下拉框无法展开 | 不再用 `!important` 覆盖全屏设置弹窗的 `z-index`。弹窗内容与遮罩同用应用动态层级（如 302，内容为后绘制兄弟节点位于遮罩之上），设置内的 Select / 下拉浮层打开时获得更高层级（303），因此「界面语言」等下拉框可正常展开并点击选择。 |
@@ -86,15 +86,15 @@ node forever-music-material-you/scripts/apply.mjs "C:\Users\wslaoliu7a\Desktop\W
 
 ## 4. 版本与验证
 
-- 客户端：**Forever Music 1.2.1**（基于本地 1.2.1 客户端改造，Electron Windows x64）
+- 客户端：**Forever Music 1.0.0**（基于本地客户端改造，Electron Windows x64）
 - 目录：`C:\Users\wslaoliu7a\Desktop\WorkSpace\ForeverMusic\ForeverMusic\ForeverMusic.exe`
-- `resources/app.asar`：19,255,997 字节，SHA-256 `e6120299a2bca6ae12c452a7377908bc14e23907990bca913038f5ec3deb93f4`
+- `resources/app.asar`：19,511,811 字节，SHA-256 `0e214d4f0008ab1d20fac1ebbca92257c4b9fd547edbd495d0a0445e3e2918c4`
 - `ForeverMusic.exe`：SHA-256 `84010bba9feddeb49ed2eeef807a31d4e2c4dadc497f8262a4ed404a99990036`
 - 已实际启动验证（Electron CDP 实测）：
   - 「我喜欢的音乐」仅显示「在线」标签，无「本地」；侧栏无「本地歌单」；状态默认在线。
   - 设置侧栏 14 个分类：常规设置、外观设置、配色方案、播放设置、歌词设置、外部歌词、快捷键配置、网络与服务、媒体源配置、下载配置、本地与缓存、插件管理、其他设置、关于软件；无「AI 集成」。
   - 外部歌词页无「桌面歌词」；其他设置页无「Orpheus」；插件管理页无「导入插件」。
-  - 关于软件页可见文本为「关于软件 / Forever Music / v1.2.1 / 检查更新 / 打开日志 / GitHub 仓库 / 创作者 / liu7pro / szyiye / cangqiongya / weilanlh」，隐藏区块含「更新 / 特别致谢 / 社区与资讯」，并显示「环境信息」。
+  - 关于软件页可见文本为「关于软件 / Forever Music / v1.0.0 / 检查更新 / 打开日志 / GitHub 仓库 / 创作者 / liu7pro / szyiye / cangqiongya / weilanlh」，隐藏区块含「更新 / 特别致谢 / 社区与资讯」，并显示「环境信息」。
   - 配色方案页无「Material You」字样，按钮为「跟随歌曲封面主题色」「自定义颜色」；自定义颜色 `#3366FF` 立即生效并写入 `material-you:seed`，跟随歌曲封面后清除种子并读取封面主色（实测封面粉色生成 `255 179 176` 主色）。
   - 全屏设置弹窗 `z-index: 302`，内部下拉浮层 `z-index: 303` 且位于弹窗之上；「界面语言」下拉正常展开显示「简体中文 / English」并可点击。
   - 设置弹窗预热：启动后 `<head>` 中已注入 `SButton-g28x14Wt.css`、`SRadioGroup-p9VqzmQQ.css`、`chevron-left-DiXE_qpe.css`；实测点击「全局设置」约 0.9s 内进入全屏设置（含菜单点击与轮询），无「加载中」停留；更新检查日志不再请求 `Forever%20Music`，改为 `liu7pro/ForeverMusic`。
