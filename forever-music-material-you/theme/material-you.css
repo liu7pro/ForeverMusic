@@ -2399,6 +2399,16 @@ body:has(.player-panel:not([style*="display: none"])) #fm-window-controls {
     padding: 58px 12px 8px !important;
     margin: 0 !important;
     scrollbar-width: none !important;
+    cursor: grab !important;
+    -webkit-user-select: none !important;
+    user-select: none !important;
+  }
+  [role="dialog"]:is([data-fm-settings="1"], :has(.w-70 nav)) .w-70 > div.flex-1.min-h-0.overflow-y-auto.fm-tab-dragging,
+  [role="dialog"]:is([data-fm-settings="1"], :has(.w-70 nav)) .w-70 > div.flex-1.min-h-0.overflow-y-auto.fm-tab-dragging * {
+    cursor: grabbing !important;
+  }
+  [role="dialog"]:is([data-fm-settings="1"], :has(.w-70 nav)) .w-70 > div.flex-1.min-h-0.overflow-y-auto.fm-tab-dragging {
+    scroll-behavior: auto !important;
   }
   [role="dialog"]:is([data-fm-settings="1"], :has(.w-70 nav)) .w-70 > div.flex-1.min-h-0.overflow-y-auto::-webkit-scrollbar {
     display: none !important;
