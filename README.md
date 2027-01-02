@@ -1,6 +1,8 @@
 # ForeverMusic
 
 > 在线主页（GitHub Pages）：[https://liu7pro.github.io/ForeverMusic/](https://liu7pro.github.io/ForeverMusic/) —— Forever Music · Material You 版介绍页
+>
+> **下载安装**：[GitHub Releases · v1.0.0](https://github.com/liu7pro/ForeverMusic/releases/tag/v1.0.0) —— Windows x64 安装包 `ForeverMusic-Setup-1.0.0-x64.exe`
 
 ForeverMusic 是一个从零实现的第三方网易云音乐桌面客户端，基于 **Electron + React + TypeScript + Vite**，仅面向 **Windows** 桌面端。
 它在视觉上参考 Android Material Design 3 的配色体系、间距节奏、圆角、阴影层级、状态层与动效曲线，但所有界面、组件、图标与歌词舞台均为独立设计与实现。
@@ -11,6 +13,8 @@ ForeverMusic 是一个从零实现的第三方网易云音乐桌面客户端，�
 - 歌词是核心模块：解析、时间轴、请求降级与重试、同步滚动、逐字 / 逐行填充、翻译 / 罗马音、边界状态全部独立封装并有自动化测试
 
 > **本次更新（Forever Music 改名 + Material You 界面完善）**：工作区客户端已完整改名为 **Forever Music**（目录/可执行文件/图标/元数据/界面/主进程可见文案全部替换，界面无原品牌痕迹）；配色方案移入全屏设置，关于页创作者改为 `liu7pro`、`szyiye`、`cangqiongya`、`weilanlh`，移除布局模式，完善全局动画并修复搜索框方框描边；版本号统一为 1.0.0，英文字体改为 Anthropic Sans，版权信息改为 `© 2026 DomeOS Team`；移除灵动岛歌词与桌面歌词、AI 集成、导入插件、更新渠道、Orpheus 协议开关；我喜欢的音乐与我的歌单仅保留在线；配色面板支持跟随歌曲封面主题色与自定义颜色；默认启用下载；修复全屏设置中下拉框无法展开的问题。主题源码、应用脚本、预览截图与变更清单见 [`forever-music-material-you/`](forever-music-material-you/README.md)，详细说明见第 14 节。
+>
+> **v1.0.0 发布**：完成 Material You 界面重排、手机竖屏 430×880 响应式布局、全屏播放页四种布局（经典 / 全屏封面 / 全屏歌词 / AM 风格）适配、封面模式点赞 / 分享 / 均衡器、迷你播放栏点赞按钮、窗口控制按钮固定右上角且歌词页可用、播放状态栏位置与侧边栏长期展开设置、Anthropic Sans 界面字体（歌词保持原字体）、7 语言界面，以及毛玻璃 / 模糊与渲染性能优化。
 
 ---
 
@@ -82,12 +86,11 @@ npm run dist:portable
 npm run dist:dir
 ```
 
-产物输出到 `release/`（当前仓库已实际产出，`release/` 仅保留以下两个 EXE）：
+当前已发布的 Windows x64 安装包见 GitHub Releases（如需免安装版可执行 `npm run dist:portable` 自行构建）：
 
 | 目标 | 产物路径 | 实际大小 | SHA-256 |
 | --- | --- | --- | --- |
-| NSIS 安装包 | `release/ForeverMusic-Setup-1.0.0-x64.exe` | 128,240,017 字节（约 122.30 MiB） | `da87e8cce7d8d12e41dbbf07a57c3d03295177674d20ac8a846d8ead7cf33774` |
-| portable 免安装版 | `release/ForeverMusic-Portable-1.0.0-x64.exe` | 119,358,762 字节（约 113.83 MiB） | `08fb0d4588607d0a685c61d108ac4f38ce6b89dcc6cdf68b226e5e3031164d90` |
+| NSIS 安装包 | `ForeverMusic-Setup-1.0.0-x64.exe`（[GitHub Releases](https://github.com/liu7pro/ForeverMusic/releases/tag/v1.0.0) 附件） | 123,534,983 字节（约 117.81 MiB） | `5df9beded21350b982590005e8368518239e6243f5f98806e217cdde68062be3` |
 
 说明：
 
