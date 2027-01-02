@@ -701,11 +701,95 @@
     if (btn.getAttribute('title') !== label) btn.setAttribute('title', label);
   }
 
+  function enableDragScroll(el) {
+    if (!el || el.__fmDragBound) return;
+    el.__fmDragBound = true;
+    var st = { down: false, moved: false, startX: 0, startLeft: 0, pointerId: null, lastX: 0, lastT: 0, vel: 0, raf: 0 };
+    function stopMomentum() {
+      if (st.raf) { cancelAnimationFrame(st.raf); st.raf = 0; }
+    }
+    el.addEventListener('pointerdown', function (e) {
+      if (e.pointerType === 'touch') return;
+      if (e.button !== 0) return;
+      if (el.scrollWidth <= el.clientWidth + 1) return;
+      stopMomentum();
+      st.down = true; st.moved = false;
+      st.startX = e.clientX; st.startLeft = el.scrollLeft; st.pointerId = e.pointerId;
+      st.lastX = e.clientX; st.lastT = performance.now(); st.vel = 0;
+    });
+    el.addEventListener('pointermove', function (e) {
+      if (!st.down || e.pointerId !== st.pointerId) return;
+      var dx = e.clientX - st.startX;
+      if (!st.moved && Math.abs(dx) > 5) {
+        st.moved = true;
+        el.classList.add('fm-tab-dragging');
+        try { el.setPointerCapture(e.pointerId); } catch (err) {}
+      }
+      if (!st.moved) return;
+      e.preventDefault();
+      el.scrollLeft = st.startLeft - dx;
+      var now = performance.now();
+      var dt = now - st.lastT;
+      if (dt > 0) {
+        st.vel = (e.clientX - st.lastX) / dt;
+        st.lastX = e.clientX; st.lastT = now;
+      }
+    });
+    function endDrag(e) {
+      if (!st.down) return;
+      if (e && st.pointerId !== null && e.pointerId !== st.pointerId) return;
+      st.down = false;
+      el.classList.remove('fm-tab-dragging');
+      if (st.pointerId !== null) {
+        try { el.releasePointerCapture(st.pointerId); } catch (err) {}
+      }
+      if (st.moved) {
+        el.__fmSuppressClickUntil = Date.now() + 260;
+        var v = -st.vel;
+        if (Math.abs(v) > 0.12) {
+          var last = performance.now();
+          var step = function (now) {
+            var dt = Math.min(32, now - last);
+            last = now;
+            el.scrollLeft += v * dt;
+            v *= Math.pow(0.94, dt / 16);
+            if (Math.abs(v) > 0.02) st.raf = requestAnimationFrame(step);
+            else st.raf = 0;
+          };
+          st.raf = requestAnimationFrame(step);
+        }
+      }
+      st.moved = false;
+      st.pointerId = null;
+      st.vel = 0;
+    }
+    el.addEventListener('pointerup', endDrag);
+    el.addEventListener('pointercancel', endDrag);
+    el.addEventListener('click', function (e) {
+      if (Date.now() < (el.__fmSuppressClickUntil || 0)) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+    }, true);
+    el.addEventListener('dragstart', function (e) { e.preventDefault(); });
+    el.addEventListener('wheel', function (e) {
+      if (el.scrollWidth <= el.clientWidth + 1) return;
+      if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+        el.scrollLeft += e.deltaY;
+        e.preventDefault();
+      }
+    }, { passive: false });
+  }
+
   function enhanceSettings(dialog) {
     var isNew = dialog.getAttribute('data-fm-settings') !== '1';
     if (isNew) dialog.setAttribute('data-fm-settings', '1');
     localizeSettingsBackButton(dialog);
     var sidebar = dialog.querySelector('.w-70');
+    if (sidebar) {
+      var tabScroll = sidebar.querySelector(':scope > div.flex-1.min-h-0.overflow-y-auto');
+      if (tabScroll) enableDragScroll(tabScroll);
+    }
     var right = null;
     if (sidebar) {
       var panes = dialog.querySelectorAll('.flex-1.overflow-y-auto');
