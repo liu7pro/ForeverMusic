@@ -241,6 +241,98 @@
     });
   }
 
+  /* ---------- localized palette / about strings ---------- */
+  var PALETTE_I18N = {
+    'zh-CN': {
+      nav: '配色方案', title: '配色方案',
+      desc: '从歌曲封面提取种子色，自动生成整套 Material You 色调（主色、容器、表面与描边）。选择会立即生效并记住。',
+      seedHeading: '壁纸取色', previewHeading: '实时预览', play: '播放',
+      primary: '主色', primaryContainer: '主色容器', secondaryContainer: '次色容器', tertiary: '第三色',
+      follow: '跟随歌曲封面主题色', custom: '自定义颜色',
+      hintCustom: '当前使用自定义颜色 {color} · 选择会立即生效并记住；浅色 / 深色随应用外观模式自动切换',
+      hintFollow: '当前跟随歌曲封面主题色 · 选择壁纸种子色或自定义颜色会立即生效并记住；浅色 / 深色随应用外观模式自动切换',
+      seeds: ['珊瑚', '紫罗兰', '森林', '海洋', '落日', '玫瑰', '青柠', '靛蓝'],
+      back: '返回', github: 'GitHub 仓库',
+    },
+    'en-US': {
+      nav: 'Color Scheme', title: 'Color Scheme',
+      desc: 'Extract a seed color from the song cover and generate a full Material You tonal palette (primary, containers, surfaces, outlines). Changes apply instantly and are remembered.',
+      seedHeading: 'Cover Colors', previewHeading: 'Live Preview', play: 'Play',
+      primary: 'Primary', primaryContainer: 'Primary Container', secondaryContainer: 'Secondary Container', tertiary: 'Tertiary',
+      follow: 'Follow Song Cover', custom: 'Custom Color',
+      hintCustom: 'Using custom color {color} · Changes apply instantly and are remembered; light/dark follows the app appearance mode',
+      hintFollow: 'Following the song cover color · Picking a cover seed or custom color applies instantly and is remembered; light/dark follows the app appearance mode',
+      seeds: ['Coral', 'Violet', 'Forest', 'Ocean', 'Sunset', 'Rose', 'Lime', 'Indigo'],
+      back: 'Back', github: 'GitHub Repository',
+    },
+    'zh-TW': {
+      nav: '配色方案', title: '配色方案',
+      desc: '從歌曲封面擷取種子色，自動產生整套 Material You 色調（主色、容器、表面與描邊）。選擇會立即生效並記住。',
+      seedHeading: '封面取色', previewHeading: '即時預覽', play: '播放',
+      primary: '主色', primaryContainer: '主色容器', secondaryContainer: '次色容器', tertiary: '第三色',
+      follow: '跟隨歌曲封面主題色', custom: '自訂顏色',
+      hintCustom: '目前使用自訂顏色 {color} · 選擇會立即生效並記住；淺色 / 深色隨應用外觀模式自動切換',
+      hintFollow: '目前跟隨歌曲封面主題色 · 選擇封面種子色或自訂顏色會立即生效並記住；淺色 / 深色隨應用外觀模式自動切換',
+      seeds: ['珊瑚', '紫羅蘭', '森林', '海洋', '落日', '玫瑰', '青檸', '靛藍'],
+      back: '返回', github: 'GitHub 儲存庫',
+    },
+    'ja-JP': {
+      nav: 'カラースキーム', title: 'カラースキーム',
+      desc: '楽曲のカバーからシードカラーを抽出し、Material You のトーン一式（プライマリ、コンテナ、サーフェス、アウトライン）を自動生成します。選択は即時に反映され保存されます。',
+      seedHeading: 'カバーから抽出', previewHeading: 'ライブプレビュー', play: '再生',
+      primary: 'プライマリ', primaryContainer: 'プライマリコンテナ', secondaryContainer: 'セカンダリコンテナ', tertiary: 'ターシャリ',
+      follow: '楽曲カバーに合わせる', custom: 'カスタムカラー',
+      hintCustom: 'カスタムカラー {color} を使用中 · 選択は即時に反映され保存されます。ライト / ダークはアプリの外観モードに従います',
+      hintFollow: '楽曲カバーのテーマカラーに連動中 · カバーのシード色またはカスタムカラーを選ぶと即時に反映され保存されます。ライト / ダークはアプリの外観モードに従います',
+      seeds: ['コーラル', 'バイオレット', 'フォレスト', 'オーシャン', 'サンセット', 'ローズ', 'ライム', 'インディゴ'],
+      back: '戻る', github: 'GitHub リポジトリ',
+    },
+    'ko-KR': {
+      nav: '색상 구성', title: '색상 구성',
+      desc: '노래 커버에서 시드 색상을 추출해 Material You 색조 세트(기본색, 컨테이너, 표면, 테두리)를 자동 생성합니다. 선택 즉시 적용되며 기억됩니다.',
+      seedHeading: '커버 색상', previewHeading: '실시간 미리보기', play: '재생',
+      primary: '기본색', primaryContainer: '기본색 컨테이너', secondaryContainer: '보조색 컨테이너', tertiary: '3차 색상',
+      follow: '노래 커버 따르기', custom: '사용자 지정 색상',
+      hintCustom: '사용자 지정 색상 {color} 사용 중 · 선택 즉시 적용되며 기억됩니다. 밝게 / 어둡게는 앱 모양 모드에 따릅니다',
+      hintFollow: '노래 커버 테마 색상 따르는 중 · 커버 시드 색상 또는 사용자 지정 색상을 선택하면 즉시 적용되고 기억됩니다. 밝게 / 어둡게는 앱 모양 모드에 따릅니다',
+      seeds: ['코랄', '바이올렛', '포레스트', '오션', '선셋', '로즈', '라임', '인디고'],
+      back: '뒤로', github: 'GitHub 저장소',
+    },
+    'ru-RU': {
+      nav: 'Цветовая схема', title: 'Цветовая схема',
+      desc: 'Извлеките исходный цвет из обложки песни и автоматически создайте палитру Material You (основной цвет, контейнеры, поверхности, контуры). Изменения применяются сразу и сохраняются.',
+      seedHeading: 'Цвета обложки', previewHeading: 'Предпросмотр', play: 'Воспроизвести',
+      primary: 'Основной', primaryContainer: 'Контейнер основного', secondaryContainer: 'Контейнер вторичного', tertiary: 'Третичный',
+      follow: 'Следовать обложке песни', custom: 'Свой цвет',
+      hintCustom: 'Используется свой цвет {color} · Изменения применяются сразу и сохраняются; светлая / тёмная тема следует режиму оформления приложения',
+      hintFollow: 'Цвет следует за обложкой песни · Выбор цвета обложки или своего цвета применяется сразу и сохраняется; светлая / тёмная тема следует режиму оформления приложения',
+      seeds: ['Коралл', 'Фиолетовый', 'Лес', 'Океан', 'Закат', 'Роза', 'Лайм', 'Индиго'],
+      back: 'Назад', github: 'Репозиторий GitHub',
+    },
+    'uk-UA': {
+      nav: 'Колірна схема', title: 'Колірна схема',
+      desc: 'Витягніть початковий колір з обкладинки пісні та автоматично створіть палітру Material You (основний колір, контейнери, поверхні, контури). Зміни застосовуються одразу та зберігаються.',
+      seedHeading: 'Кольори обкладинки', previewHeading: 'Попередній перегляд', play: 'Відтворити',
+      primary: 'Основний', primaryContainer: 'Контейнер основного', secondaryContainer: 'Контейнер вторинного', tertiary: 'Третинний',
+      follow: 'Слідувати обкладинці пісні', custom: 'Власний колір',
+      hintCustom: 'Використовується власний колір {color} · Зміни застосовуються одразу та зберігаються; світла / темна тема слідує режиму оформлення програми',
+      hintFollow: 'Колір слідує за обкладинкою пісні · Вибір кольору обкладинки або власного кольору застосовується одразу та зберігається; світла / темна тема слідує режиму оформлення програми',
+      seeds: ['Корал', 'Фіолетовий', 'Ліс', 'Океан', 'Захід сонця', 'Троянда', 'Лайм', 'Індиго'],
+      back: 'Назад', github: 'Репозиторій GitHub',
+    },
+  };
+  function paletteLang() {
+    var l = String(document.documentElement.lang || '').toLowerCase();
+    if (l.indexOf('zh-tw') === 0 || l.indexOf('zh-hk') === 0 || l.indexOf('zh-hant') === 0) return 'zh-TW';
+    if (l.indexOf('zh') === 0) return 'zh-CN';
+    if (l.indexOf('ja') === 0) return 'ja-JP';
+    if (l.indexOf('ko') === 0) return 'ko-KR';
+    if (l.indexOf('ru') === 0) return 'ru-RU';
+    if (l.indexOf('uk') === 0) return 'uk-UA';
+    return 'en-US';
+  }
+  function PS() { return PALETTE_I18N[paletteLang()] || PALETTE_I18N['zh-CN']; }
+
   /* ---------- wallpaper seed picker ---------- */
   var SEEDS = [
     { name: '珊瑚', hex: '#FE7971' },
@@ -271,6 +363,29 @@
   }
   function updatePaletteUI() {
     if (!palettePanel) return;
+    var S = PS();
+    var navLabel = document.querySelector('[data-fm-nav="palette"] span');
+    if (navLabel && navLabel.textContent !== S.nav) navLabel.textContent = S.nav;
+    var headTitle = palettePanel.querySelector('.fm-palette-head h2');
+    if (headTitle && headTitle.textContent !== S.title) headTitle.textContent = S.title;
+    var headDesc = palettePanel.querySelector('.fm-palette-head p');
+    if (headDesc && headDesc.textContent !== S.desc) headDesc.textContent = S.desc;
+    var sectionHeads = palettePanel.querySelectorAll('.fm-palette-section h3');
+    if (sectionHeads[0] && sectionHeads[0].textContent !== S.seedHeading) sectionHeads[0].textContent = S.seedHeading;
+    if (sectionHeads[1] && sectionHeads[1].textContent !== S.previewHeading) sectionHeads[1].textContent = S.previewHeading;
+    var labelMap = {
+      play: S.play, primary: S.primary, primaryContainer: S.primaryContainer,
+      secondaryContainer: S.secondaryContainer, tertiary: S.tertiary,
+      follow: S.follow, custom: S.custom
+    };
+    var i18nEls = palettePanel.querySelectorAll('[data-fm-i18n]');
+    for (var n = 0; n < i18nEls.length; n++) {
+      var key = i18nEls[n].getAttribute('data-fm-i18n');
+      var val = labelMap[key];
+      if (val && i18nEls[n].textContent !== val) i18nEls[n].textContent = val;
+    }
+    var colorInput = palettePanel.querySelector('.fm-color-input');
+    if (colorInput && colorInput.getAttribute('aria-label') !== S.custom) colorInput.setAttribute('aria-label', S.custom);
     var current = getStoredSeed();
     var swatches = palettePanel.querySelectorAll('.fm-seed');
     for (var i = 0; i < swatches.length; i++) {
@@ -278,6 +393,11 @@
       var active = !!current && current.toLowerCase() === (b.dataset.hex || '').toLowerCase();
       b.classList.toggle('active', active);
       b.setAttribute('aria-pressed', active ? 'true' : 'false');
+      var seedName = S.seeds[i] || '';
+      var nameEl = b.querySelector('.fm-seed-name');
+      if (nameEl && nameEl.textContent !== seedName) nameEl.textContent = seedName;
+      var aria = seedName + ' ' + (b.dataset.hex || '');
+      if (b.getAttribute('aria-label') !== aria) b.setAttribute('aria-label', aria);
     }
     if (!currentScheme) return;
     var s = currentScheme;
@@ -323,9 +443,8 @@
     }
     if (paletteHint) {
       var stored = getStoredSeed();
-      var nextHint = stored
-        ? '当前使用自定义颜色 ' + stored.toUpperCase() + ' · 选择会立即生效并记住；浅色 / 深色随应用外观模式自动切换'
-        : '当前跟随歌曲封面主题色 · 选择壁纸种子色或自定义颜色会立即生效并记住；浅色 / 深色随应用外观模式自动切换';
+      var hintTpl = stored ? S.hintCustom : S.hintFollow;
+      var nextHint = hintTpl.replace('{color}', stored ? stored.toUpperCase() : '');
       if (paletteHint.textContent !== nextHint) paletteHint.textContent = nextHint;
     }
   }
@@ -349,19 +468,19 @@
       '<div class="fm-preview-card">' +
       '<div class="fm-preview-mini">' +
       '<div class="fm-preview-mini-top">Forever Music</div>' +
-      '<div class="fm-preview-mini-body"><div class="fm-preview-mini-card"></div><div class="fm-preview-mini-card" style="width:70%"></div><div class="fm-preview-mini-pill">播放</div></div>' +
+      '<div class="fm-preview-mini-body"><div class="fm-preview-mini-card"></div><div class="fm-preview-mini-card" style="width:70%"></div><div class="fm-preview-mini-pill" data-fm-i18n="play">播放</div></div>' +
       '</div>' +
       '<div class="fm-swatch-grid">' +
-      '<div class="fm-swatch"><span class="fm-swatch-dot" data-fm-chip="primary"></span><div class="fm-swatch-info"><b>主色</b><small data-fm-chip-value></small></div></div>' +
-      '<div class="fm-swatch"><span class="fm-swatch-dot" data-fm-chip="primaryContainer"></span><div class="fm-swatch-info"><b>主色容器</b><small data-fm-chip-value></small></div></div>' +
-      '<div class="fm-swatch"><span class="fm-swatch-dot" data-fm-chip="secondaryContainer"></span><div class="fm-swatch-info"><b>次色容器</b><small data-fm-chip-value></small></div></div>' +
-      '<div class="fm-swatch"><span class="fm-swatch-dot" data-fm-chip="tertiary"></span><div class="fm-swatch-info"><b>第三色</b><small data-fm-chip-value></small></div></div>' +
+      '<div class="fm-swatch"><span class="fm-swatch-dot" data-fm-chip="primary"></span><div class="fm-swatch-info"><b data-fm-i18n="primary">主色</b><small data-fm-chip-value></small></div></div>' +
+      '<div class="fm-swatch"><span class="fm-swatch-dot" data-fm-chip="primaryContainer"></span><div class="fm-swatch-info"><b data-fm-i18n="primaryContainer">主色容器</b><small data-fm-chip-value></small></div></div>' +
+      '<div class="fm-swatch"><span class="fm-swatch-dot" data-fm-chip="secondaryContainer"></span><div class="fm-swatch-info"><b data-fm-i18n="secondaryContainer">次色容器</b><small data-fm-chip-value></small></div></div>' +
+      '<div class="fm-swatch"><span class="fm-swatch-dot" data-fm-chip="tertiary"></span><div class="fm-swatch-info"><b data-fm-i18n="tertiary">第三色</b><small data-fm-chip-value></small></div></div>' +
       '</div>' +
       '</div>' +
       '</section>' +
       '<div class="fm-palette-actions">' +
-      '<button class="fm-act tonal" type="button" data-fm-act="follow"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 18V4a8 8 0 0 1 0 16z"/></svg>跟随歌曲封面主题色</button>' +
-      '<button class="fm-act text" type="button" data-fm-act="custom"><svg viewBox="0 0 24 24"><path d="M12 3c-4.97 0-9 4.03-9 9s4.03 9 9 9c.83 0 1.5-.67 1.5-1.5 0-.39-.15-.74-.39-1.01-.23-.26-.38-.61-.38-.99 0-.83.67-1.5 1.5-1.5H16c2.76 0 5-2.24 5-5 0-4.42-4.03-8-9-8zm-5.5 9c-.83 0-1.5-.67-1.5-1.5S5.67 9 6.5 9 8 9.67 8 10.5 7.33 12 6.5 12zm3-4C8.67 8 8 7.33 8 6.5S8.67 5 9.5 5s1.5.67 1.5 1.5S10.33 8 9.5 8zm5 0c-.83 0-1.5-.67-1.5-1.5S13.67 5 14.5 5s1.5.67 1.5 1.5S15.33 8 14.5 8zm3 4c-.83 0-1.5-.67-1.5-1.5S16.67 9 17.5 9s1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/></svg>自定义颜色</button>' +
+      '<button class="fm-act tonal" type="button" data-fm-act="follow"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 18V4a8 8 0 0 1 0 16z"/></svg><span data-fm-i18n="follow">跟随歌曲封面主题色</span></button>' +
+      '<button class="fm-act text" type="button" data-fm-act="custom"><svg viewBox="0 0 24 24"><path d="M12 3c-4.97 0-9 4.03-9 9s4.03 9 9 9c.83 0 1.5-.67 1.5-1.5 0-.39-.15-.74-.39-1.01-.23-.26-.38-.61-.38-.99 0-.83.67-1.5 1.5-1.5H16c2.76 0 5-2.24 5-5 0-4.42-4.03-8-9-8zm-5.5 9c-.83 0-1.5-.67-1.5-1.5S5.67 9 6.5 9 8 9.67 8 10.5 7.33 12 6.5 12zm3-4C8.67 8 8 7.33 8 6.5S8.67 5 9.5 5s1.5.67 1.5 1.5S10.33 8 9.5 8zm5 0c-.83 0-1.5-.67-1.5-1.5S13.67 5 14.5 5s1.5.67 1.5 1.5S15.33 8 14.5 8zm3 4c-.83 0-1.5-.67-1.5-1.5S16.67 9 17.5 9s1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/></svg><span data-fm-i18n="custom">自定义颜色</span></button>' +
       '</div>' +
       '<p class="fm-palette-hint"></p>' +
       '<input type="color" class="fm-color-input" aria-label="自定义颜色" />';
@@ -421,12 +540,12 @@
       var isSettings = false;
       for (var j = 0; j < h2s.length; j++) {
         var title = (h2s[j].textContent || '').trim();
-        if (title === '设置' || title === 'Settings') {
+        if (title === '设置' || title === 'Settings' || title === '設定' || title === 'Настройки' || title === 'Налаштування') {
           isSettings = true;
           break;
         }
       }
-      if (isSettings && d.querySelector('nav')) return d;
+      if ((isSettings || d.querySelector('.w-70 nav')) && d.querySelector('nav')) return d;
     }
     return null;
   }
@@ -445,7 +564,7 @@
     var btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'fm-settings-back';
-    btn.innerHTML = backIcon + '<span>返回</span>';
+    btn.innerHTML = backIcon + '<span>' + PS().back + '</span>';
     btn.addEventListener('click', function () {
       closeSettingsDialog(dialog);
     });
@@ -501,33 +620,44 @@
     }
   }
 
+  var LOG_LABELS = ['打开日志', 'Open Logs', '打開日誌', 'ログを開く', '오픈 로그', 'Открыть журналы', 'Відкрити журнали'];
+  var HIDE_TITLES = [
+    '特别致谢', '特別致謝', '特別な感謝の気持ち', '특별한 감사', 'Особая благодарность', 'Особлива подяка', 'Special Thanks',
+    '社区与资讯', '社區與資訊', 'コミュニティ', '지역 사회', 'Сообщество', 'Спільнота', 'Community',
+    '更新', 'Update', 'アップデート', '업데이트', 'Обновление', 'Оновлення'
+  ];
   function addGithubButton(content) {
-    if (!content || content.querySelector('[data-fm-github]')) return;
-    var buttons = content.querySelectorAll('button');
-    var logBtn = null;
-    for (var i = 0; i < buttons.length; i++) {
-      var txt = (buttons[i].textContent || '').trim();
-      if (txt === '打开日志' || txt === 'Open Logs') { logBtn = buttons[i]; break; }
+    if (!content) return;
+    var S = PS();
+    var btn = content.querySelector('[data-fm-github]');
+    if (!btn) {
+      var buttons = content.querySelectorAll('button');
+      var logBtn = null;
+      for (var i = 0; i < buttons.length; i++) {
+        var txt = (buttons[i].textContent || '').trim();
+        if (LOG_LABELS.indexOf(txt) !== -1) { logBtn = buttons[i]; break; }
+      }
+      if (!logBtn || !logBtn.parentElement) return;
+      btn = logBtn.cloneNode(true);
+      btn.setAttribute('data-fm-github', '1');
+      btn.addEventListener('click', function (ev) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        window.open('https://github.com/liu7pro/ForeverMusic', '_blank', 'noopener,noreferrer');
+      });
+      logBtn.parentElement.insertBefore(btn, logBtn.nextSibling);
     }
-    if (!logBtn || !logBtn.parentElement) return;
-    var btn = logBtn.cloneNode(true);
-    btn.setAttribute('data-fm-github', '1');
-    btn.textContent = 'GitHub 仓库';
-    btn.addEventListener('click', function (ev) {
-      ev.preventDefault();
-      ev.stopPropagation();
-      window.open('https://github.com/liu7pro/ForeverMusic', '_blank', 'noopener,noreferrer');
-    });
-    logBtn.parentElement.insertBefore(btn, logBtn.nextSibling);
+    if (btn.textContent !== S.github) btn.textContent = S.github;
   }
 
   function processAbout(dialog, content) {
     if (!content) return;
-    // Only apply when the about page is rendered (it contains the app info card).
-    if (!content.textContent || content.textContent.indexOf('特别致谢') === -1 && content.textContent.indexOf('创作者') === -1 && content.textContent.indexOf('开发人员') === -1 && content.textContent.indexOf('Special Thanks') === -1 && content.textContent.indexOf('Developers') === -1 && content.textContent.indexOf('Creator') === -1) {
+    var allText = content.textContent || '';
+    // Only apply when the about page is rendered (creator logins are language-independent).
+    if (allText.indexOf('liu7pro') === -1 && allText.indexOf('szyiye') === -1 && allText.indexOf('cangqiongya') === -1 && allText.indexOf('weilanlh') === -1) {
       return;
     }
-    hideAboutSection(content, ['特别致谢', '社区与资讯', '更新', 'Special Thanks', 'Community', 'Update']);
+    hideAboutSection(content, HIDE_TITLES);
     addGithubButton(content);
   }
 
@@ -549,6 +679,11 @@
     if (!sidebar || !right) return;
     if (isNew) {
       addBackButton(dialog, sidebar);
+    }
+    var backLabel = sidebar.querySelector('.fm-settings-back span');
+    if (backLabel) {
+      var nextBack = PS().back;
+      if (backLabel.textContent !== nextBack) backLabel.textContent = nextBack;
     }
     var content = right.querySelector('.animate-fade-in') || right.firstElementChild;
     if (content && content !== palettePanel && content.getAttribute('data-fm-settings-content') !== '1') {
@@ -573,7 +708,7 @@
       var kids = nav.children;
       for (var i = 0; i < kids.length; i++) {
         var txt = (kids[i].textContent || '').trim();
-        if (txt === '外观设置' || txt === 'Appearance') {
+        if (txt === '外观设置' || txt === 'Appearance' || txt === '外觀設定' || txt === '外観' || txt === '모양' || txt === 'Внешний вид' || txt === 'Зовнішній вигляд') {
           anchor = kids[i];
           break;
         }
@@ -708,7 +843,7 @@
       if (d.querySelector('.w-70 nav')) continue;
       if (!d.hasAttribute('data-dialog-content')) continue;
       var txt = (d.textContent || '').replace(/\s+/g, ' ').trim();
-      if (/^(Dialog )?(加载中|Loading)$/i.test(txt)) {
+      if (/^(Dialog )?(加载中|Loading|載入中|読み込み中|불러오는 중|Загрузка|Завантаження)$/i.test(txt)) {
         loading = d;
         break;
       }
