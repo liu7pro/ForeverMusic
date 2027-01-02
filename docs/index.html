@@ -1,0 +1,609 @@
+<!doctype html>
+<html lang="zh-CN" data-mode="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Forever Music · Material You — 把音乐，调成你的颜色。</title>
+    <meta
+      name="description"
+      content="Forever Music（Material You 版）是一台为 Windows 打造的第三方桌面音乐客户端：8 组壁纸种子色、跟随歌曲封面主题色与自定义颜色的动态取色引擎，全屏设置、推荐首页、歌词与本地缓存，v1.2.1。"
+    />
+    <meta name="theme-color" content="#1c1615" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Forever Music · Material You — 把音乐，调成你的颜色。" />
+    <meta
+      property="og:description"
+      content="一枚种子色，点亮整套界面。Forever Music Material You 版：动态取色、全屏设置、推荐首页与歌词体验，为 Windows 而生。"
+    />
+    <meta property="og:url" content="https://liu7pro.github.io/ForeverMusic/" />
+    <meta property="og:image" content="https://liu7pro.github.io/ForeverMusic/assets/icon.png" />
+    <link rel="icon" type="image/svg+xml" href="assets/icon.svg" />
+    <link rel="apple-touch-icon" href="assets/icon.png" />
+    <link rel="stylesheet" href="assets/style.css" />
+  </head>
+  <body>
+    <!-- 线性图标精灵 -->
+    <svg class="sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 10.7 12 4l8 6.7V19a1.5 1.5 0 0 1-1.5 1.5h-3.8v-5.6H9.3v5.6H5.5A1.5 1.5 0 0 1 4 19z" /></symbol>
+      <symbol id="i-favorite" viewBox="0 0 24 24"><path d="M12 20.2 5.1 13.6a4.5 4.5 0 0 1 6.4-6.3l.5.5.5-.5a4.5 4.5 0 0 1 6.4 6.3z" /></symbol>
+      <symbol id="i-queue" viewBox="0 0 24 24"><path d="M4 6h10M4 11h10M4 16h6" /><path d="M15 16.5V7l5-1.3v9.5" /><circle cx="13" cy="16.8" r="2" /><circle cx="18" cy="15.5" r="2" /></symbol>
+      <symbol id="i-image" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5" /><circle cx="8.5" cy="9.5" r="1.6" /><path d="m4 16.5 4.6-4.2 4 3.6 2.9-2.4 4.5 4" /></symbol>
+      <symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 3.5a8.5 8.5 0 1 0 0 17c1.2 0 1.9-.8 1.9-1.8 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-1 .8-1.8 1.8-1.8h2.1a3.7 3.7 0 0 0 3.7-3.7c0-4-3.8-7.3-8.5-7.3Z" /><circle cx="7.8" cy="11" r="1" /><circle cx="10.2" cy="7.6" r="1" /><circle cx="14.2" cy="7.6" r="1" /><circle cx="16.6" cy="10.6" r="1" /></symbol>
+      <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.8" /><path d="M12 11v5.2M12 7.8h.01" /></symbol>
+      <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.3" /><path d="m15.5 15.5 4.2 4.2" /></symbol>
+      <symbol id="i-github" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.23-1.28-5.23-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.1 11.1 0 0 1 5.8 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.43-2.69 5.41-5.25 5.69.41.35.78 1.05.78 2.12 0 1.53-.01 2.76-.01 3.14 0 .31.21.67.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z" /></symbol>
+      <symbol id="i-play" viewBox="0 0 24 24"><path d="M7.5 5.3v13.4a.8.8 0 0 0 1.2.7l11-6.7a.8.8 0 0 0 0-1.4l-11-6.7a.8.8 0 0 0-1.2.7Z" fill="currentColor" stroke="none" /></symbol>
+      <symbol id="i-skip-prev" viewBox="0 0 24 24"><path d="M6.5 6v12" /><path d="M18 6.8v10.4a.6.6 0 0 1-.9.5l-8.2-5.2a.6.6 0 0 1 0-1l8.2-5.2a.6.6 0 0 1 .9.5Z" fill="currentColor" stroke="none" /></symbol>
+      <symbol id="i-skip-next" viewBox="0 0 24 24"><path d="M17.5 6v12" /><path d="M6 6.8v10.4a.6.6 0 0 0 .9.5l8.2-5.2a.6.6 0 0 0 0-1L6.9 6.3a.6.6 0 0 0-.9.5Z" fill="currentColor" stroke="none" /></symbol>
+      <symbol id="i-shuffle" viewBox="0 0 24 24"><path d="M4 7h3c1.4 0 2.5.7 3.3 1.9l3.4 5.2c.8 1.2 1.9 1.9 3.3 1.9h3" /><path d="M4 17h3c1.4 0 2.5-.7 3.3-1.9l.5-.8M20 7h-3c-1.4 0-2.5.7-3.3 1.9l-.5.8" /><path d="m17.5 4 3 3-3 3M17.5 14l3 3-3 3" /></symbol>
+      <symbol id="i-repeat" viewBox="0 0 24 24"><path d="m17 3.5 3 3-3 3" /><path d="M4 11.5v-2a3 3 0 0 1 3-3h13" /><path d="m7 20.5-3-3 3-3" /><path d="M20 12.5v2a3 3 0 0 1-3 3H4" /></symbol>
+      <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3h.1a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9v.1a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z" /></symbol>
+      <symbol id="i-waveform" viewBox="0 0 24 24"><path d="M5 19v-8M9.5 19V5M14 19v-8M18.5 19V9" /></symbol>
+      <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" /><path d="M12 2.5V5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M18.7 5.3l-1.8 1.8M7.1 16.9l-1.8 1.8" /></symbol>
+      <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8.2 8.2 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z" /></symbol>
+      <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6" /></symbol>
+      <symbol id="i-arrow-up" viewBox="0 0 24 24"><path d="M12 20V5M6 11l6-6 6 6" /></symbol>
+      <symbol id="i-back" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6" /></symbol>
+      <symbol id="i-forward" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" /></symbol>
+      <symbol id="i-note" viewBox="0 0 24 24"><path d="M9 18V5.2l11-2v12.3" /><circle cx="6.8" cy="18" r="2.3" /><circle cx="17.8" cy="15.5" r="2.3" /></symbol>
+      <symbol id="i-person" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6" /><path d="M4.8 19.5a7.2 7.2 0 0 1 14.4 0" /></symbol>
+      <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5" /></symbol>
+      <symbol id="i-external" viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8" /></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5" /></symbol>
+      <symbol id="i-brand" viewBox="0 0 48 48">
+        <rect width="48" height="48" rx="14" fill="#654A48" />
+        <circle cx="24" cy="25" r="13.5" fill="none" stroke="#FFB4AB" stroke-opacity=".34" stroke-width="1.2" />
+        <circle cx="24" cy="25" r="8.5" fill="none" stroke="#FFB4AB" stroke-width="2.1" />
+        <circle cx="24" cy="25" r="2.8" fill="#FFB4AB" />
+        <circle cx="35.5" cy="12.5" r="3" fill="#D9C596" />
+      </symbol>
+    </svg>
+
+    <div class="app-shell">
+      <!-- 浮动侧边栏 -->
+      <aside class="sidebar">
+        <a class="brand" href="#top" aria-label="Forever Music 首页">
+          <svg class="brand-icon" aria-hidden="true"><use href="#i-brand" /></svg>
+          <span class="brand-name">Forever Music</span>
+        </a>
+
+        <nav class="side-nav" aria-label="主导航">
+          <a class="side-item is-active" href="#top" data-nav="top" aria-current="page">
+            <svg class="icon" width="22" height="22" aria-hidden="true"><use href="#i-home" /></svg>
+            <span>首页</span>
+          </a>
+          <a class="side-item" href="#highlights" data-nav="highlights">
+            <svg class="icon" width="22" height="22" aria-hidden="true"><use href="#i-favorite" /></svg>
+            <span>亮点</span>
+          </a>
+          <a class="side-item" href="#preview" data-nav="preview">
+            <svg class="icon" width="22" height="22" aria-hidden="true"><use href="#i-image" /></svg>
+            <span>界面预览</span>
+          </a>
+          <a class="side-item" href="#palette" data-nav="palette">
+            <svg class="icon" width="22" height="22" aria-hidden="true"><use href="#i-palette" /></svg>
+            <span>配色方案</span>
+          </a>
+          <a class="side-item" href="#features" data-nav="features">
+            <svg class="icon" width="22" height="22" aria-hidden="true"><use href="#i-queue" /></svg>
+            <span>功能一览</span>
+          </a>
+          <a class="side-item" href="#about" data-nav="about">
+            <svg class="icon" width="22" height="22" aria-hidden="true"><use href="#i-info" /></svg>
+            <span>关于项目</span>
+          </a>
+          <div class="side-divider" aria-hidden="true"></div>
+          <a class="side-item" href="https://github.com/liu7pro/ForeverMusic" target="_blank" rel="noopener">
+            <svg class="icon" width="22" height="22" aria-hidden="true"><use href="#i-github" /></svg>
+            <span>GitHub 仓库</span>
+          </a>
+        </nav>
+
+        <div class="side-foot">
+          <button type="button" class="side-item side-item--btn" id="themeToggle" aria-label="切换浅色 / 深色外观">
+            <svg class="icon icon-sun" width="22" height="22" aria-hidden="true"><use href="#i-sun" /></svg>
+            <svg class="icon icon-moon" width="22" height="22" aria-hidden="true"><use href="#i-moon" /></svg>
+            <span id="themeToggleLabel">浅色模式</span>
+          </button>
+          <span class="side-version"><span class="side-version-dot" aria-hidden="true"></span>v1.2.1 · Material You</span>
+        </div>
+      </aside>
+
+      <div class="main-col">
+        <!-- 顶部应用栏 -->
+        <header class="topbar">
+          <a class="topbar-brand" href="#top" aria-label="Forever Music 首页">
+            <svg class="brand-icon brand-icon--sm" aria-hidden="true"><use href="#i-brand" /></svg>
+            <span>Forever Music</span>
+          </a>
+          <div class="topbar-nav">
+            <button type="button" class="round-btn" data-toast="这是网页版介绍页，返回 / 前进请使用浏览器按钮" aria-label="后退" title="后退">
+              <svg class="icon" width="20" height="20" aria-hidden="true"><use href="#i-back" /></svg>
+            </button>
+            <button type="button" class="round-btn" data-toast="这是网页版介绍页，返回 / 前进请使用浏览器按钮" aria-label="前进" title="前进">
+              <svg class="icon" width="20" height="20" aria-hidden="true"><use href="#i-forward" /></svg>
+            </button>
+          </div>
+
+          <a class="search-pill" href="https://github.com/liu7pro/ForeverMusic" target="_blank" rel="noopener" aria-label="在 GitHub 查看 liu7pro/ForeverMusic">
+            <svg class="icon" width="20" height="20" aria-hidden="true"><use href="#i-search" /></svg>
+            <span class="search-pill-text">liu7pro / ForeverMusic</span>
+            <kbd>↗</kbd>
+          </a>
+
+          <button type="button" class="round-btn topbar-wave" data-toast="音频可视化：请在 Forever Music 客户端中体验" aria-label="音频可视化" title="音频可视化">
+            <svg class="icon" width="20" height="20" aria-hidden="true"><use href="#i-waveform" /></svg>
+          </button>
+
+          <div class="topbar-spacer"></div>
+
+          <div class="account-chip" title="Forever Music 创作者">
+            <span class="account-avatar" aria-hidden="true"><svg class="icon" width="17" height="17"><use href="#i-person" /></svg></span>
+            <span class="account-name">liu7pro</span>
+            <span class="account-badge">创作者</span>
+            <svg class="icon account-chevron" width="15" height="15" aria-hidden="true"><use href="#i-chevron" /></svg>
+          </div>
+
+          <a class="round-btn topbar-gear" href="#features" aria-label="全屏设置" title="全屏设置">
+            <svg class="icon" width="20" height="20" aria-hidden="true"><use href="#i-settings" /></svg>
+          </a>
+
+          <div class="window-controls">
+            <button type="button" class="win-btn" data-toast="这是网页版介绍页，真实窗口控制请体验 Forever Music 客户端" aria-label="最小化" title="最小化">
+              <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5h10" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" fill="none" /></svg>
+            </button>
+            <button type="button" class="win-btn" data-toast="这是网页版介绍页，真实窗口控制请体验 Forever Music 客户端" aria-label="最大化" title="最大化">
+              <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linejoin="round"><rect x="3" y="3" width="10" height="10" rx="1.2" /></svg>
+            </button>
+            <button type="button" class="win-btn win-btn--close" data-toast="这是网页版介绍页，真实窗口控制请体验 Forever Music 客户端" aria-label="关闭" title="关闭">
+              <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"><path d="m3.5 3.5 9 9M12.5 3.5l-9 9" /></svg>
+            </button>
+          </div>
+        </header>
+
+        <main class="page-scroll" id="top">
+          <div class="page">
+            <!-- 问候头部 -->
+            <header class="page-head">
+              <div class="page-head-copy">
+                <span class="page-kicker">FOREVER MUSIC · MATERIAL YOU · V1.2.1</span>
+                <h1 class="page-title">把音乐，调成你的颜色。</h1>
+                <p class="page-subtitle">戴上耳机，让世界安静一会儿 —— Forever Music 是一台为 Windows 打造的桌面音乐客户端，Material You 版把动态取色、全屏设置与整页歌词体验装进了同一扇窗口。</p>
+              </div>
+              <div class="head-stats">
+                <div class="head-stat"><strong>1.2.1</strong><span>当前版本</span></div>
+                <div class="head-stat"><strong>14</strong><span>设置分类</span></div>
+                <div class="head-stat"><strong>8</strong><span>组壁纸种子色</span></div>
+              </div>
+            </header>
+
+            <!-- 移动端快捷导航 -->
+            <nav class="mobile-nav" aria-label="快捷导航">
+              <a class="mobile-chip" href="#highlights">亮点</a>
+              <a class="mobile-chip" href="#preview">界面预览</a>
+              <a class="mobile-chip" href="#palette">配色方案</a>
+              <a class="mobile-chip" href="#features">功能一览</a>
+              <a class="mobile-chip" href="#about">关于</a>
+              <a class="mobile-chip mobile-chip--gh" href="https://github.com/liu7pro/ForeverMusic" target="_blank" rel="noopener">GitHub</a>
+              <button type="button" class="mobile-chip mobile-chip--btn" id="themeToggleMobile" aria-label="切换浅色 / 深色外观">
+                <svg class="icon icon-sun" width="16" height="16" aria-hidden="true"><use href="#i-sun" /></svg>
+                <svg class="icon icon-moon" width="16" height="16" aria-hidden="true"><use href="#i-moon" /></svg>
+                <span id="themeToggleMobileLabel">浅色模式</span>
+              </button>
+            </nav>
+
+            <!-- Hero 卡片 -->
+            <section class="hero-card" id="highlights" aria-labelledby="hero-title">
+              <div class="hero-cover" aria-hidden="true">
+                <svg class="brand-icon brand-icon--xl"><use href="#i-brand" /></svg>
+                <span class="hero-cover-glow"></span>
+              </div>
+              <div class="hero-copy">
+                <span class="hero-chip"><svg class="icon" width="14" height="14" aria-hidden="true"><use href="#i-note" /></svg>每日推荐 · Material You</span>
+                <h2 id="hero-title" class="hero-title">一枚种子色，点亮整套界面。</h2>
+                <p class="hero-desc">从壁纸种子色、歌曲封面主色到自定义颜色，Forever Music 用同一套 Material You 取色引擎实时生成主色、容器、表面与描边 —— 深色与浅色，都随你。</p>
+                <div class="hero-actions">
+                  <a class="btn btn--primary" href="#palette">
+                    <svg class="icon" width="18" height="18" aria-hidden="true"><use href="#i-play" /></svg>
+                    <span>试试动态取色</span>
+                  </a>
+                  <a class="btn btn--tonal" href="https://github.com/liu7pro/ForeverMusic" target="_blank" rel="noopener">
+                    <svg class="icon" width="18" height="18" aria-hidden="true"><use href="#i-github" /></svg>
+                    <span>查看源码</span>
+                  </a>
+                </div>
+              </div>
+              <ol class="hero-list">
+                <li>
+                  <span class="hero-list-num">01</span>
+                  <div><strong>动态取色引擎</strong><span>壁纸种子 · 封面主色 · 自定义颜色</span></div>
+                </li>
+                <li>
+                  <span class="hero-list-num">02</span>
+                  <div><strong>全屏设置</strong><span>320px 导航 + 920px 内容，14 个分类</span></div>
+                </li>
+                <li>
+                  <span class="hero-list-num">03</span>
+                  <div><strong>歌词与播放</strong><span>歌词设置、外部歌词与播放队列</span></div>
+                </li>
+                <li>
+                  <span class="hero-list-num">04</span>
+                  <div><strong>Windows 桌面</strong><span>系统托盘、默认下载与本地缓存</span></div>
+                </li>
+              </ol>
+            </section>
+
+            <!-- 快捷卡片 -->
+            <section class="quick-grid" aria-label="快速入口">
+              <a class="quick-card" href="#palette">
+                <span class="quick-icon" aria-hidden="true"><svg class="icon" width="21" height="21"><use href="#i-palette" /></svg></span>
+                <span class="quick-text"><strong>动态取色</strong><span>8 组种子色 · 封面主色 · 自定义颜色</span></span>
+              </a>
+              <a class="quick-card" href="#features">
+                <span class="quick-icon" aria-hidden="true"><svg class="icon" width="21" height="21"><use href="#i-settings" /></svg></span>
+                <span class="quick-text"><strong>全屏设置</strong><span>14 个分类，整页滑入的设置中心</span></span>
+              </a>
+              <a class="quick-card" href="#preview">
+                <span class="quick-icon" aria-hidden="true"><svg class="icon" width="21" height="21"><use href="#i-image" /></svg></span>
+                <span class="quick-text"><strong>界面预览</strong><span>推荐首页、命令面板与关于页实机截图</span></span>
+              </a>
+              <a class="quick-card" href="https://github.com/liu7pro/ForeverMusic" target="_blank" rel="noopener">
+                <span class="quick-icon" aria-hidden="true"><svg class="icon" width="21" height="21"><use href="#i-github" /></svg></span>
+                <span class="quick-text"><strong>开源仓库</strong><span>liu7pro / ForeverMusic</span></span>
+              </a>
+            </section>
+
+            <!-- 界面预览 -->
+            <section class="section" id="preview">
+              <div class="section-head">
+                <div>
+                  <h2 class="section-title">界面预览</h2>
+                  <p class="section-sub">推荐首页、命令面板与全屏设置，深色珊瑚主题实机截图。</p>
+                </div>
+                <span class="chip">v1.2.1 · 1280 × 800</span>
+              </div>
+              <div class="preview-grid">
+                <figure class="shot shot--main">
+                  <div class="shot-frame">
+                    <img src="assets/screenshots/home.png" alt="Forever Music 推荐首页：深色珊瑚主题，左侧浮动侧边栏、每日推荐卡片与底部播放条" loading="lazy" width="1280" height="800" />
+                  </div>
+                  <figcaption>
+                    <span class="chip">推荐首页</span>
+                    <span class="chip">深色 · 珊瑚种子色</span>
+                    <span class="shot-caption">晚上好，戴上耳机，让世界安静一会儿</span>
+                  </figcaption>
+                </figure>
+                <figure class="shot">
+                  <div class="shot-frame">
+                    <img src="assets/screenshots/search.png" alt="Forever Music 命令面板搜索界面：搜索歌曲、歌手或专辑" loading="lazy" width="1280" height="800" />
+                  </div>
+                  <figcaption>
+                    <span class="chip">命令面板</span>
+                    <span class="chip">搜索</span>
+                  </figcaption>
+                </figure>
+                <figure class="shot">
+                  <div class="shot-frame">
+                    <img src="assets/screenshots/about.png" alt="Forever Music 全屏设置「关于软件」界面：检查更新、打开日志、GitHub 仓库与创作者 liu7pro" loading="lazy" width="1280" height="800" />
+                  </div>
+                  <figcaption>
+                    <span class="chip">全屏设置</span>
+                    <span class="chip">关于软件</span>
+                  </figcaption>
+                </figure>
+              </div>
+            </section>
+
+            <!-- 配色方案（可交互） -->
+            <section class="section" id="palette">
+              <div class="section-head">
+                <div>
+                  <h2 class="section-title">配色方案</h2>
+                  <p class="section-sub">与客户端「设置 → 配色方案」同一套取色引擎：选一枚种子色，整页实时换色。</p>
+                </div>
+                <div class="mode-switch" role="group" aria-label="外观模式">
+                  <button type="button" class="mode-btn is-active" data-mode="dark" aria-pressed="true">深色</button>
+                  <button type="button" class="mode-btn" data-mode="light" aria-pressed="false">浅色</button>
+                </div>
+              </div>
+              <div class="palette-card">
+                <div class="palette-left">
+                  <span class="palette-label">壁纸种子色</span>
+                  <div class="seed-grid" id="seedGrid">
+                    <button type="button" class="seed is-active" data-hex="#FE7971" data-name="珊瑚">
+                      <span class="seed-color" style="background: #fe7971"></span>
+                      <span class="seed-meta"><span class="seed-name">珊瑚</span><span class="seed-hex">#FE7971</span></span>
+                      <svg class="icon seed-check" width="16" height="16" aria-hidden="true"><use href="#i-check" /></svg>
+                    </button>
+                    <button type="button" class="seed" data-hex="#8B7CF6" data-name="紫罗兰">
+                      <span class="seed-color" style="background: #8b7cf6"></span>
+                      <span class="seed-meta"><span class="seed-name">紫罗兰</span><span class="seed-hex">#8B7CF6</span></span>
+                      <svg class="icon seed-check" width="16" height="16" aria-hidden="true"><use href="#i-check" /></svg>
+                    </button>
+                    <button type="button" class="seed" data-hex="#4CAF7A" data-name="森林">
+                      <span class="seed-color" style="background: #4caf7a"></span>
+                      <span class="seed-meta"><span class="seed-name">森林</span><span class="seed-hex">#4CAF7A</span></span>
+                      <svg class="icon seed-check" width="16" height="16" aria-hidden="true"><use href="#i-check" /></svg>
+                    </button>
+                    <button type="button" class="seed" data-hex="#4C8DF6" data-name="海洋">
+                      <span class="seed-color" style="background: #4c8df6"></span>
+                      <span class="seed-meta"><span class="seed-name">海洋</span><span class="seed-hex">#4C8DF6</span></span>
+                      <svg class="icon seed-check" width="16" height="16" aria-hidden="true"><use href="#i-check" /></svg>
+                    </button>
+                    <button type="button" class="seed" data-hex="#F2A03D" data-name="落日">
+                      <span class="seed-color" style="background: #f2a03d"></span>
+                      <span class="seed-meta"><span class="seed-name">落日</span><span class="seed-hex">#F2A03D</span></span>
+                      <svg class="icon seed-check" width="16" height="16" aria-hidden="true"><use href="#i-check" /></svg>
+                    </button>
+                    <button type="button" class="seed" data-hex="#E85D9E" data-name="玫瑰">
+                      <span class="seed-color" style="background: #e85d9e"></span>
+                      <span class="seed-meta"><span class="seed-name">玫瑰</span><span class="seed-hex">#E85D9E</span></span>
+                      <svg class="icon seed-check" width="16" height="16" aria-hidden="true"><use href="#i-check" /></svg>
+                    </button>
+                    <button type="button" class="seed" data-hex="#8BC34A" data-name="青柠">
+                      <span class="seed-color" style="background: #8bc34a"></span>
+                      <span class="seed-meta"><span class="seed-name">青柠</span><span class="seed-hex">#8BC34A</span></span>
+                      <svg class="icon seed-check" width="16" height="16" aria-hidden="true"><use href="#i-check" /></svg>
+                    </button>
+                    <button type="button" class="seed" data-hex="#5C6BC0" data-name="靛蓝">
+                      <span class="seed-color" style="background: #5c6bc0"></span>
+                      <span class="seed-meta"><span class="seed-name">靛蓝</span><span class="seed-hex">#5C6BC0</span></span>
+                      <svg class="icon seed-check" width="16" height="16" aria-hidden="true"><use href="#i-check" /></svg>
+                    </button>
+                  </div>
+                  <div class="palette-actions">
+                    <button type="button" class="btn btn--tonal btn--sm" id="coverSeedBtn">
+                      <svg class="icon" width="17" height="17" aria-hidden="true"><use href="#i-note" /></svg>
+                      <span>跟随歌曲封面主题色</span>
+                    </button>
+                    <button type="button" class="btn btn--outlined btn--sm" id="customSeedBtn">
+                      <svg class="icon" width="17" height="17" aria-hidden="true"><use href="#i-palette" /></svg>
+                      <span>自定义颜色</span>
+                    </button>
+                    <input type="color" id="customSeedInput" class="sr-only" value="#fe7971" aria-label="自定义种子色" tabindex="-1" />
+                  </div>
+                </div>
+                <div class="palette-right">
+                  <div class="preview-head">
+                    <span class="palette-label">实时预览</span>
+                    <span class="preview-current" id="previewCurrent">种子色 #FE7971 · 深色</span>
+                  </div>
+                  <div class="tone-grid">
+                    <div class="tone">
+                      <span class="tone-swatch" id="tonePrimary"></span>
+                      <strong>主色</strong>
+                      <span class="tone-hex" id="tonePrimaryHex">#FFB4AB</span>
+                    </div>
+                    <div class="tone">
+                      <span class="tone-swatch" id="tonePrimaryContainer"></span>
+                      <strong>主色容器</strong>
+                      <span class="tone-hex" id="tonePrimaryContainerHex">#822525</span>
+                    </div>
+                    <div class="tone">
+                      <span class="tone-swatch" id="toneSecondaryContainer"></span>
+                      <strong>次色容器</strong>
+                      <span class="tone-hex" id="toneSecondaryContainerHex">#5C3F3C</span>
+                    </div>
+                    <div class="tone">
+                      <span class="tone-swatch" id="toneTertiary"></span>
+                      <strong>第三色</strong>
+                      <span class="tone-hex" id="toneTertiaryHex">#D9C596</span>
+                    </div>
+                  </div>
+                  <div class="preview-sample">
+                    <span class="sample-chip">每日推荐 · 33 首</span>
+                    <strong class="sample-title">从「Summer Dream」听起</strong>
+                    <p class="sample-desc">根据你的口味精选，把今晚留给一首歌。</p>
+                    <div class="sample-actions">
+                      <span class="sample-btn sample-btn--primary">
+                        <svg class="icon" width="16" height="16" aria-hidden="true"><use href="#i-play" /></svg>
+                        立即播放
+                      </span>
+                      <span class="sample-btn sample-btn--tonal">添加到队列</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <!-- 功能一览 -->
+            <section class="section" id="features">
+              <div class="section-head">
+                <div>
+                  <h2 class="section-title">功能一览</h2>
+                  <p class="section-sub">从推荐首页到全屏设置，Material You 版把每一处都重新打磨了一遍。</p>
+                </div>
+                <a class="btn btn--text btn--sm" href="https://github.com/liu7pro/ForeverMusic" target="_blank" rel="noopener">
+                  GitHub 仓库
+                  <svg class="icon" width="16" height="16" aria-hidden="true"><use href="#i-arrow" /></svg>
+                </a>
+              </div>
+              <div class="feature-table" role="table" aria-label="功能一览">
+                <div class="feature-row feature-row--head" role="row">
+                  <span role="columnheader">#</span>
+                  <span role="columnheader">功能</span>
+                  <span role="columnheader" class="feature-tags-col">标签</span>
+                </div>
+                <div class="feature-row" role="row">
+                  <span class="feature-index" role="cell">01</span>
+                  <div class="feature-main" role="cell">
+                    <span class="feature-name">推荐首页</span>
+                    <span class="feature-sub">每日推荐、试试手气、心动模式与私人 FM，继续聆听和专属歌单</span>
+                  </div>
+                  <span class="feature-tags" role="cell"><span class="chip">首页</span><span class="chip">每日推荐</span></span>
+                </div>
+                <div class="feature-row" role="row">
+                  <span class="feature-index" role="cell">02</span>
+                  <div class="feature-main" role="cell">
+                    <span class="feature-name">音乐库</span>
+                    <span class="feature-sub">音乐库、艺术家、专辑、文件夹与统计，我的歌单和播放历史</span>
+                  </div>
+                  <span class="feature-tags" role="cell"><span class="chip">曲库</span><span class="chip">统计</span></span>
+                </div>
+                <div class="feature-row" role="row">
+                  <span class="feature-index" role="cell">03</span>
+                  <div class="feature-main" role="cell">
+                    <span class="feature-name">搜索与命令面板</span>
+                    <span class="feature-sub">圆角药丸搜索框与命令面板，搜索歌曲、歌手或专辑</span>
+                  </div>
+                  <span class="feature-tags" role="cell"><span class="chip">搜索</span><span class="chip">命令面板</span></span>
+                </div>
+                <div class="feature-row" role="row">
+                  <span class="feature-index" role="cell">04</span>
+                  <div class="feature-main" role="cell">
+                    <span class="feature-name">我喜欢的音乐</span>
+                    <span class="feature-sub">仅保留在线喜欢列表，红心收藏与我的歌单管理</span>
+                  </div>
+                  <span class="feature-tags" role="cell"><span class="chip">收藏</span><span class="chip">在线</span></span>
+                </div>
+                <div class="feature-row" role="row">
+                  <span class="feature-index" role="cell">05</span>
+                  <div class="feature-main" role="cell">
+                    <span class="feature-name">全屏设置</span>
+                    <span class="feature-sub">100vw × 100vh 全屏设置：320px 导航栏 + 920px 内容区，14 个分类一页直达</span>
+                  </div>
+                  <span class="feature-tags" role="cell"><span class="chip">全屏设置</span><span class="chip">14 分类</span></span>
+                </div>
+                <div class="feature-row" role="row">
+                  <span class="feature-index" role="cell">06</span>
+                  <div class="feature-main" role="cell">
+                    <span class="feature-name">配色方案</span>
+                    <span class="feature-sub">8 组壁纸种子色、跟随歌曲封面主题色、自定义颜色，实时预览与色值一目了然</span>
+                  </div>
+                  <span class="feature-tags" role="cell"><span class="chip">Material You</span><span class="chip">动态取色</span></span>
+                </div>
+                <div class="feature-row" role="row">
+                  <span class="feature-index" role="cell">07</span>
+                  <div class="feature-main" role="cell">
+                    <span class="feature-name">歌词与播放</span>
+                    <span class="feature-sub">歌词设置、外部歌词、播放队列与歌词导出水印，底部播放条随时掌控</span>
+                  </div>
+                  <span class="feature-tags" role="cell"><span class="chip">歌词</span><span class="chip">播放</span></span>
+                </div>
+                <div class="feature-row" role="row">
+                  <span class="feature-index" role="cell">08</span>
+                  <div class="feature-main" role="cell">
+                    <span class="feature-name">下载与缓存</span>
+                    <span class="feature-sub">默认启用下载，下载配置与本地 / 缓存管理开箱即用</span>
+                  </div>
+                  <span class="feature-tags" role="cell"><span class="chip">下载</span><span class="chip">缓存</span></span>
+                </div>
+                <div class="feature-row" role="row">
+                  <span class="feature-index" role="cell">09</span>
+                  <div class="feature-main" role="cell">
+                    <span class="feature-name">关于软件</span>
+                    <span class="feature-sub">检查更新、打开日志、GitHub 仓库、环境信息，创作者 liu7pro</span>
+                  </div>
+                  <span class="feature-tags" role="cell"><span class="chip">关于</span><span class="chip">更新</span></span>
+                </div>
+                <div class="feature-row" role="row">
+                  <span class="feature-index" role="cell">10</span>
+                  <div class="feature-main" role="cell">
+                    <span class="feature-name">桌面体验</span>
+                    <span class="feature-sub">Windows 客户端、系统托盘、窗口控制与性能优化：私有内存降低 34%，CPU 降低 53%</span>
+                  </div>
+                  <span class="feature-tags" role="cell"><span class="chip">Windows</span><span class="chip">性能优化</span></span>
+                </div>
+              </div>
+            </section>
+
+            <!-- 关于项目 -->
+            <section class="section" id="about">
+              <div class="section-head">
+                <div>
+                  <h2 class="section-title">关于项目</h2>
+                  <p class="section-sub">Material You 动态取色 + 全屏设置，把客户端界面整体重做了一遍。</p>
+                </div>
+              </div>
+              <div class="stat-grid">
+                <div class="stat-card">
+                  <strong class="stat-num">8</strong>
+                  <span class="stat-label">组壁纸种子色</span>
+                  <span class="stat-sub">珊瑚 · 紫罗兰 · 森林 · 海洋 · 落日 · 玫瑰 · 青柠 · 靛蓝</span>
+                </div>
+                <div class="stat-card">
+                  <strong class="stat-num">14</strong>
+                  <span class="stat-label">个设置分类</span>
+                  <span class="stat-sub">从外观、配色到下载与缓存</span>
+                </div>
+                <div class="stat-card">
+                  <strong class="stat-num">3</strong>
+                  <span class="stat-label">种取色方式</span>
+                  <span class="stat-sub">壁纸种子 · 封面主色 · 自定义颜色</span>
+                </div>
+                <div class="stat-card">
+                  <strong class="stat-num">-34%</strong>
+                  <span class="stat-label">私有内存占用</span>
+                  <span class="stat-sub">431 MB → 285 MB，CPU 降低 53%</span>
+                </div>
+              </div>
+            </section>
+
+            <footer class="site-foot">
+              <div class="demo-note">
+                <svg class="icon" width="16" height="16" aria-hidden="true"><use href="#i-info" /></svg>
+                <span>Forever Music 是第三方桌面音乐客户端，与任何音乐平台官方无关，音乐版权归原作者所有。Material You 版已完成 Forever Music 品牌统一，界面、图标与关于页只保留 Forever Music。</span>
+                <a class="btn btn--text btn--sm" href="https://github.com/liu7pro/ForeverMusic" target="_blank" rel="noopener">
+                  GitHub 仓库
+                  <svg class="icon" width="16" height="16" aria-hidden="true"><use href="#i-arrow" /></svg>
+                </a>
+              </div>
+              <p class="site-copy">
+                © 2026 Forever Music · 创作者
+                <a href="https://github.com/liu7pro" target="_blank" rel="noopener">liu7pro</a> ·
+                <a href="https://liu7pro.github.io/ForeverMusic/">GitHub Pages</a>
+              </p>
+            </footer>
+          </div>
+        </main>
+
+        <!-- 底部播放条 -->
+        <footer class="player-dock" aria-label="快捷入口">
+          <div class="dock-left">
+            <span class="dock-cover" aria-hidden="true"><svg class="brand-icon"><use href="#i-brand" /></svg></span>
+            <div class="dock-info">
+              <span class="dock-title">Forever Music <svg class="icon dock-heart" width="15" height="15" aria-hidden="true"><use href="#i-favorite" /></svg></span>
+              <span class="dock-artist">Material You 桌面端 · v1.2.1</span>
+            </div>
+          </div>
+          <div class="dock-center">
+            <div class="dock-controls">
+              <button type="button" class="dock-icon" data-toast="随机播放：请在 Forever Music 客户端中体验" aria-label="随机播放" title="随机播放">
+                <svg class="icon" width="19" height="19" aria-hidden="true"><use href="#i-shuffle" /></svg>
+              </button>
+              <button type="button" class="dock-icon" id="prevSection" aria-label="上一节" title="上一节">
+                <svg class="icon" width="19" height="19" aria-hidden="true"><use href="#i-skip-prev" /></svg>
+              </button>
+              <a class="dock-play" href="https://github.com/liu7pro/ForeverMusic" target="_blank" rel="noopener" aria-label="在 GitHub 查看 Forever Music" title="在 GitHub 查看 Forever Music">
+                <svg class="icon" width="21" height="21" aria-hidden="true"><use href="#i-play" /></svg>
+              </a>
+              <button type="button" class="dock-icon" id="nextSection" aria-label="下一节" title="下一节">
+                <svg class="icon" width="19" height="19" aria-hidden="true"><use href="#i-skip-next" /></svg>
+              </button>
+              <button type="button" class="dock-icon" data-toast="循环模式：请在 Forever Music 客户端中体验" aria-label="循环模式" title="循环模式">
+                <svg class="icon" width="19" height="19" aria-hidden="true"><use href="#i-repeat" /></svg>
+              </button>
+            </div>
+            <div class="dock-progress">
+              <span class="dock-time">v1.2.1</span>
+              <div class="dock-bar" role="presentation"><span id="dockProgressFill"></span></div>
+              <span class="dock-time">Material You</span>
+            </div>
+          </div>
+          <div class="dock-right">
+            <a class="dock-icon" href="https://github.com/liu7pro/ForeverMusic" target="_blank" rel="noopener" aria-label="GitHub 仓库" title="GitHub 仓库">
+              <svg class="icon" width="19" height="19" aria-hidden="true"><use href="#i-github" /></svg>
+            </a>
+            <button type="button" class="dock-icon" id="backToTop" aria-label="回到顶部" title="回到顶部">
+              <svg class="icon" width="19" height="19" aria-hidden="true"><use href="#i-arrow-up" /></svg>
+            </button>
+          </div>
+        </footer>
+      </div>
+
+      <div class="toast-layer" id="toastLayer" aria-live="polite"></div>
+    </div>
+
+    <script src="assets/main.js"></script>
+  </body>
+</html>
