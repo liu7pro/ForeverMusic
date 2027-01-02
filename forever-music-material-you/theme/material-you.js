@@ -644,14 +644,22 @@
   }
 
   var scanQueued = false;
+  var lastForceScan = 0;
   function scheduleScan() {
     if (scanQueued) return;
     scanQueued = true;
     Promise.resolve().then(function () {
       scanQueued = false;
-      var dialog = getSettingsDialog();
-      if (dialog) enhanceSettings(dialog);
-      forceLayoutDefault();
+      var now = Date.now();
+      var hasDialog = !!document.querySelector('[role="dialog"]');
+      if (hasDialog) {
+        var dialog = getSettingsDialog();
+        if (dialog) enhanceSettings(dialog);
+      }
+      if (hasDialog || now - lastForceScan > 500) {
+        lastForceScan = now;
+        forceLayoutDefault();
+      }
     });
   }
 
