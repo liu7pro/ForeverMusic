@@ -1,5 +1,7 @@
 # ForeverMusic
 
+> 在线主页（GitHub Pages）：[https://liu7pro.github.io/ForeverMusic/](https://liu7pro.github.io/ForeverMusic/) —— Forever Music · Material You 版介绍页
+
 ForeverMusic 是一个从零实现的第三方网易云音乐桌面客户端，基于 **Electron + React + TypeScript + Vite**，仅面向 **Windows** 桌面端。
 它在视觉上参考 Android Material Design 3 的配色体系、间距节奏、圆角、阴影层级、状态层与动效曲线，但所有界面、组件、图标与歌词舞台均为独立设计与实现。
 
