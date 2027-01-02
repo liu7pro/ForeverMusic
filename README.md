@@ -495,7 +495,7 @@ npm run test:lyrics
 | --- | --- |
 | 改名与元数据 | 目录 / 可执行文件为 `ForeverMusic\ForeverMusic.exe`；使用 `rcedit` 将文件版本信息改写为 `ForeverMusic` / `liu7pro` 并替换为 Forever Music 图标，资源管理器中不再显示 SPlayer Next / imsyy；`package.json` 为 `forever-music` / `Forever Music` / `com.liu7pro.forevermusic`，`app-update.yml` 指向 `liu7pro/ForeverMusic`；`appx` 平铺图标 68 张全部替换为 Forever Music 唱片标志。 |
 | 配色移入设置 | 移除主界面悬浮配色 FAB 与 Bottom Sheet；在设置侧栏「外观设置」后新增「配色方案」页：8 组壁纸种子色、**跟随歌曲封面主题色**（读取歌曲封面主色相生成整套 M3 色调）、**自定义颜色**（系统取色器，持久化到 `material-you:seed`）、实时预览与十六进制色值、状态提示；移除面板顶部「Material You」字样。 |
-| 关于页 | 创作者改为本地静态列表 `liu7pro`、`szyiye`、`cangqiongya`（头像本地打包，标签均为 Creator）；分区标题为「创作者 / Creator」；隐藏「更新 / 更新通道」「特别致谢」「社区与资讯」区块，保留并显示「环境信息」，保留「检查更新」「打开日志」并新增「GitHub 仓库」按钮（打开 `https://github.com/liu7pro/ForeverMusic`）。 |
+| 关于页 | 创作者改为本地静态列表 `liu7pro`、`szyiye`、`cangqiongya`（头像本地打包，标签均为 Creator）；分区标题为「创作者 / Creator」；隐藏「更新 / 更新通道」「特别致谢」「社区与资讯」区块，保留并显示「环境信息」，保留「检查更新」「打开日志」并新增「GitHub 仓库」按钮（打开 `https://github.com/liu7pro/ForeverMusic`）；新增「支持」区块，点击「加入 QQ 群」打开 `https://qm.qq.com/q/YLoryjdH6s`。 |
 | 去掉布局模式 | 删除设置定义中的 `appearance.layoutMode`「布局模式」项；运行时通过 Pinia 强制 `layoutMode = "default"`，旧配置中的其他值不生效。 |
 | 完善动画 | 路由 `route-fade / slide / zoom` 改为 M3 强调缓动 + 位移/缩放；导航药丸弹入、Dock 上浮、卡片悬浮与图标旋转、弹窗/菜单缩放、全屏设置整页滑入/淡出、配色面板与色块选中动画、主题换色时表面与控件颜色平滑过渡；兼容 `data-reduced-motion` 与 `prefers-reduced-motion`。 |
 | 修复搜索框方框 | 去掉 `input:focus-visible` 方形 outline；命令面板与设置搜索框改为 999px 药丸 + `focus-within` 圆角主色焦点环。 |
@@ -519,6 +519,6 @@ npm run test:lyrics
 | --- | --- | --- |
 | ![配色](forever-music-material-you/docs/preview-palette.png) | ![绿色配色](forever-music-material-you/docs/preview-palette-green.png) | ![搜索](forever-music-material-you/docs/preview-search.png) |
 
-工作区路径：`C:\Users\wslaoliu7a\Desktop\WorkSpace\ForeverMusic\ForeverMusic\ForeverMusic.exe`；`resources/app.asar` 为 19,251,118 字节（SHA-256 `e2af4b9f38f48069d6222ef6c1c9d56846a7bce02c0fce5a29647e3bfe5c9a80`），`ForeverMusic.exe` SHA-256 `84010bba9feddeb49ed2eeef807a31d4e2c4dadc497f8262a4ed404a99990036`。`C:\Program Files` 下的旧安装副本与 HKLM 卸载项因无管理员权限未改动，请直接运行工作区中的 `ForeverMusic\ForeverMusic.exe`。
+工作区路径：`C:\Users\wslaoliu7a\Desktop\WorkSpace\ForeverMusic\ForeverMusic\ForeverMusic.exe`；`resources/app.asar` 为 19,252,379 字节（SHA-256 `68c003652e47ac6a8794e72da10a3252c0fd63da7c2ea42120138e47b03991f9`），`ForeverMusic.exe` SHA-256 `84010bba9feddeb49ed2eeef807a31d4e2c4dadc497f8262a4ed404a99990036`。`C:\Program Files` 下的旧安装副本与 HKLM 卸载项因无管理员权限未改动，请直接运行工作区中的 `ForeverMusic\ForeverMusic.exe`。
 
 
