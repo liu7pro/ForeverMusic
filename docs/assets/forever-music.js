@@ -1,45 +1,4 @@
 (() => {
-  const root = document.documentElement;
-  const THEME_KEY = 'domeos-home-theme';
-
-  /* ==========================================================================
-     主站同款交互：主题切换 / 导航吸顶描边 / 移动端抽屉
-     ========================================================================== */
-  const themeBtn = document.getElementById('themeBtn');
-  if (themeBtn) {
-    themeBtn.addEventListener('click', () => {
-      const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-      root.setAttribute('data-theme', next);
-      try {
-        localStorage.setItem(THEME_KEY, next);
-      } catch {
-        // 忽略：无痕模式等环境禁用 localStorage
-      }
-    });
-  }
-
-  const nav = document.getElementById('nav');
-  function onScroll() {
-    if (nav) nav.classList.toggle('stuck', window.scrollY > 4);
-  }
-  window.addEventListener('scroll', onScroll, { passive: true });
-  onScroll();
-
-  const menuBtn = document.getElementById('menuBtn');
-  const drawer = document.getElementById('drawer');
-  if (menuBtn && drawer) {
-    menuBtn.addEventListener('click', () => {
-      const open = drawer.classList.toggle('open');
-      menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
-    });
-    drawer.addEventListener('click', (e) => {
-      if (e.target.tagName === 'A') {
-        drawer.classList.remove('open');
-        menuBtn.setAttribute('aria-expanded', 'false');
-      }
-    });
-  }
-
   /* ==========================================================================
      Toast
      ========================================================================== */
@@ -60,7 +19,7 @@
      Material You 取色引擎
      与客户端 forever-music-material-you/theme/material-you.js 同一套算法：
      种子色 → CIELAB 色相 → LCH 色调阶梯 → Material 3 明暗配色
-     （此处只作用于右侧「实时预览」窗口，页面本身保持主站 Fluent 风格）
+     （只作用于右侧「实时预览」窗口，页面本身沿用分站样式）
      ========================================================================== */
   function clamp(x, a, b) {
     return Math.min(b, Math.max(a, x));
@@ -231,9 +190,6 @@
     tertiary: { swatch: document.getElementById('fmToneTertiary'), hex: document.getElementById('fmToneTertiaryHex') },
   };
 
-  let seedHex = normalizeHex(readStored(SEED_KEY)) || DEFAULT_SEED;
-  let mode = readStored(MODE_KEY) === 'light' ? 'light' : 'dark';
-
   function readStored(key) {
     try {
       return localStorage.getItem(key);
@@ -245,9 +201,12 @@
     try {
       localStorage.setItem(key, value);
     } catch {
-      // 忽略
+      // 忽略：无痕模式等环境禁用 localStorage
     }
   }
+
+  let seedHex = normalizeHex(readStored(SEED_KEY)) || DEFAULT_SEED;
+  let mode = readStored(MODE_KEY) === 'light' ? 'light' : 'dark';
 
   function applyTheme() {
     const scheme = buildScheme(hueOfRgb(hexToRgb(seedHex)), mode === 'dark');
