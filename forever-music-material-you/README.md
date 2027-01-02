@@ -30,6 +30,7 @@
 | 去掉导入插件 | 删除插件管理页的 `pluginManage` 导入区块，仅保留已安装列表与插件市场入口；空状态提示改为「当前没有已安装的插件」。 |
 | 去掉 Orpheus 协议 | 删除设置项 `system.system.registerOrpheusProtocol`（Orpheus 协议唤起）；主进程启动与配置变更时强制 `setOrpheusProtocolRegistered(false)`。 |
 | 修复设置下拉框无法展开 | 不再用 `!important` 覆盖全屏设置弹窗的 `z-index`。弹窗内容与遮罩同用应用动态层级（如 302，内容为后绘制兄弟节点位于遮罩之上），设置内的 Select / 下拉浮层打开时获得更高层级（303），因此「界面语言」等下拉框可正常展开并点击选择。 |
+| 降低资源占用 | 启动参数启用 `disable-gpu`（软件合成）：实测私有内存约 431MB → 285MB（-34%），CPU 约 31% → 15%（-53%），界面渲染与设置下拉交互正常；`material-you.js` 的 DOM 扫描节流为无弹窗时最多每 500ms 一次；更新检查把 `net::ERR_*` / 超时 / 连接重置等瞬时网络错误也视为良性，不写错误日志。 |
 | 清理剩余报错 | 更新检查遇到仓库暂无 Release（`No published versions on GitHub` / 404）时转为 `upToDate`，并过滤 electron-updater 内部 logger 与 `error` 事件中的此类良性错误，不再产生错误日志；移除未使用的 `fonts/logo.woff2` preload 标签，消除渲染进程预加载警告。 |
 | 修复设置弹窗卡在加载中 | 设置弹窗通过 `defineAsyncComponent` + `Suspense` 懒加载 `SettingsContent`，其 `__vitePreload` 等待 3 个懒加载 CSS 的 `load` 事件且失败会抛错，异常时弹窗永久停在「加载中」。修复：① 重写 `__vitePreload` 的 CSS 预加载，先绑定 `load/error` 再插入 `<link>` 并加 4s 超时，预加载失败不阻断模块导入，模块导入失败自动重试 2 次；② `material-you.js` 在应用就绪后预热 3 个懒加载 CSS 与 `SettingsContent` 模块；③ 看门狗检测到设置弹窗仅显示「加载中」超过 3.5s 时自动关闭并通过 `window.api.system.openSettings()` 重新打开重试（每次最多一次）。 |
 | 配色方案改版 | 移除面板顶部「Material You」字样；「跟随应用主题色」改为「跟随歌曲封面主题色」，运行时优先从 `--s-cover-base` / `--s-cover` 读取歌曲封面颜色并按其色相生成整套 M3 色调；「屏幕取色」改为「自定义颜色」，点击打开系统 `<input type="color">` 取色器并持久化到 `localStorage` 的 `material-you:seed`；实时预览、十六进制色值与状态提示同步更新。 |
@@ -87,7 +88,7 @@ node forever-music-material-you/scripts/apply.mjs "C:\Users\wslaoliu7a\Desktop\W
 
 - 客户端：**Forever Music 1.2.1**（基于本地 1.2.1 客户端改造，Electron Windows x64）
 - 目录：`C:\Users\wslaoliu7a\Desktop\WorkSpace\ForeverMusic\ForeverMusic\ForeverMusic.exe`
-- `resources/app.asar`：19,232,962 字节，SHA-256 `1c558ecac0c52f4721bb1b02bd2f0d6cb0e329cdb071ad6cde06b23910b3c505`
+- `resources/app.asar`：19,233,434 字节，SHA-256 `a520a72441c4712def6a6f8a2afed0dc4457acf35ac5508a73b4a24c7a2acc58`
 - `ForeverMusic.exe`：SHA-256 `84010bba9feddeb49ed2eeef807a31d4e2c4dadc497f8262a4ed404a99990036`
 - 已实际启动验证（Electron CDP 实测）：
   - 「我喜欢的音乐」仅显示「在线」标签，无「本地」；侧栏无「本地歌单」；状态默认在线。
