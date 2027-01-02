@@ -90,12 +90,12 @@
   }
 
   /* ---------- Material 3 tonal scheme ---------- */
-  function buildScheme(seedHue, dark) {
-    var P = { h: seedHue, c: 46 };
-    var S = { h: seedHue, c: 14 };
-    var T = { h: (seedHue + 60) % 360, c: 26 };
-    var N = { h: seedHue, c: 3.2 };
-    var NV = { h: seedHue, c: 7 };
+  function buildScheme(seedHue, dark, neutral) {
+    var P = { h: seedHue, c: neutral ? 0 : 46 };
+    var S = { h: seedHue, c: neutral ? 0 : 14 };
+    var T = { h: (seedHue + 60) % 360, c: neutral ? 0 : 26 };
+    var N = { h: seedHue, c: neutral ? 0 : 3.2 };
+    var NV = { h: seedHue, c: neutral ? 0 : 7 };
     var E = { h: 27, c: 50 };
     function t(p, tone) {
       return lchToRgb(tone, p.c, p.h);
@@ -135,62 +135,71 @@
   function isDark() {
     return root.classList.contains('dark');
   }
-  function resolveSeedHue() {
-    var custom = null;
-    try { custom = localStorage.getItem(SEED_KEY); } catch (e) {}
-    if (custom && /^#[0-9a-fA-F]{3,8}$/.test(custom)) {
-      var hex = custom.slice(0, 7);
-      var rgb = hexToRgb(hex);
-      if (rgb.every(function (v) { return !isNaN(v); })) return hueOfRgb(rgb);
+  function getThemeStore() {
+    try {
+      var appEl = document.querySelector('#app');
+      var vueApp = appEl && appEl.__vue_app__;
+      var pinia = vueApp && vueApp.config && vueApp.config.globalProperties && vueApp.config.globalProperties.$pinia;
+      return pinia && pinia._s && pinia._s.get ? pinia._s.get('theme') : null;
+    } catch (e) {
+      return null;
     }
-    var coverNames = ['--s-cover-base', '--s-cover'];
-    for (var c = 0; c < coverNames.length; c++) {
-      var coverTri = parseTriplet(inlineVar(coverNames[c]));
-      if (!coverTri) continue;
-      var coverLab = rgbToLab(coverTri[0], coverTri[1], coverTri[2]);
-      var coverChroma = Math.hypot(coverLab[1], coverLab[2]);
-      if (coverChroma > 8) {
-        return (Math.atan2(coverLab[2], coverLab[1]) * 180 / Math.PI + 360) % 360;
+  }
+  function parseHexHue(hex) {
+    if (!hex || !/^#[0-9a-fA-F]{3,8}$/.test(hex)) return null;
+    var h = hex.slice(0, 7);
+    if (h.length === 4) h = '#' + h[1] + h[1] + h[2] + h[2] + h[3] + h[3];
+    var rgb = hexToRgb(h);
+    if (!rgb.every(function (v) { return !isNaN(v); })) return null;
+    return hueOfRgb(rgb);
+  }
+  function resolveThemeSeed() {
+    var store = getThemeStore();
+    var source = store ? store.source : null;
+    var hex = null;
+    if (source === 'solid') return { hue: 0, neutral: true };
+    if (source === 'custom') {
+      hex = store.customColor;
+    } else if (source === 'cover') {
+      hex = store.coverColor || (store.appearanceStyle === 'image' ? store.imageBackgroundColor : null);
+      if (!hex) {
+        var coverNames = ['--s-cover-base', '--s-cover'];
+        for (var c = 0; c < coverNames.length; c++) {
+          var coverTri = parseTriplet(inlineVar(coverNames[c]));
+          if (!coverTri) continue;
+          var coverLab = rgbToLab(coverTri[0], coverTri[1], coverTri[2]);
+          if (Math.hypot(coverLab[1], coverLab[2]) > 8) {
+            return { hue: (Math.atan2(coverLab[2], coverLab[1]) * 180 / Math.PI + 360) % 360, neutral: false };
+          }
+        }
+        return { hue: 0, neutral: true };
       }
-    }
-    var best = null;
-    var names = ['--s-primary', '--s-primary-container'];
-    for (var i = 0; i < names.length; i++) {
-      var tri = parseTriplet(inlineVar(names[i]));
-      if (!tri) continue;
-      var lab = rgbToLab(tri[0], tri[1], tri[2]);
-      var chroma = Math.hypot(lab[1], lab[2]);
-      if (!best || chroma > best.chroma) {
-        best = { chroma: chroma, hue: (Math.atan2(lab[2], lab[1]) * 180 / Math.PI + 360) % 360 };
+    } else if (source === 'default') {
+      hex = (store && store.activeColor) || '#fe7971';
+    } else {
+      var coverTri = parseTriplet(inlineVar('--s-cover-base')) || parseTriplet(inlineVar('--s-cover'));
+      if (coverTri) {
+        var lab = rgbToLab(coverTri[0], coverTri[1], coverTri[2]);
+        if (Math.hypot(lab[1], lab[2]) > 8) {
+          return { hue: (Math.atan2(lab[2], lab[1]) * 180 / Math.PI + 360) % 360, neutral: false };
+        }
       }
+      var prim = parseTriplet(inlineVar('--s-primary'));
+      if (prim) return { hue: hueOfRgb(prim), neutral: false };
+      hex = '#fe7971';
     }
-    return best ? best.hue : 25;
+    var hue = parseHexHue(hex);
+    if (hue === null) return { hue: 25, neutral: false };
+    return { hue: hue, neutral: false };
   }
 
   var currentScheme = null;
   function apply() {
     var dark = isDark();
-    var hue = resolveSeedHue();
-    var s = buildScheme(hue, dark);
+    var seed = resolveThemeSeed();
+    var s = buildScheme(seed.hue, dark, seed.neutral);
     currentScheme = s;
     var map = {
-      '--s-primary': s.primary,
-      '--s-on-primary': s.onPrimary,
-      '--s-primary-container': s.primaryContainer,
-      '--s-on-primary-container': s.onPrimaryContainer,
-      '--s-secondary': s.secondary,
-      '--s-on-secondary': s.onSecondary,
-      '--s-secondary-container': s.secondaryContainer,
-      '--s-on-secondary-container': s.onSecondaryContainer,
-      '--s-surface': s.surface,
-      '--s-surface-alt': s.surfaceContainerHigh,
-      '--s-surface-panel': s.surfaceContainer,
-      '--s-surface-bright': s.surfaceContainerHighest,
-      '--s-on-surface': s.onSurface,
-      '--s-on-surface-variant': s.onSurfaceVariant,
-      '--s-outline': s.outline,
-      '--s-outline-variant': s.outlineVariant,
-      '--s-app-bg': 'rgb(' + s.surface + ')',
       '--my-primary': s.primary,
       '--my-on-primary': s.onPrimary,
       '--my-primary-container': s.primaryContainer,
@@ -689,61 +698,7 @@
     if (content && content !== palettePanel && content.getAttribute('data-fm-settings-content') !== '1') {
       content.setAttribute('data-fm-settings-content', '1');
     }
-    if (!palettePanel) {
-      palettePanel = createPalettePanel();
-    }
-    if (!right.querySelector('[data-fm-palette-panel]')) {
-      right.appendChild(palettePanel);
-    }
-    var nav = sidebar.querySelector('nav');
-    if (nav && !nav.querySelector('[data-fm-nav="palette"]')) {
-      var item = document.createElement('div');
-      item.className =
-        'relative flex items-center rounded-lg cursor-pointer select-none overflow-hidden whitespace-nowrap transition-[background-color,color,height,padding] duration-250 h-10.5 px-3 text-sm gap-3';
-      item.setAttribute('data-fm-nav', 'palette');
-      item.setAttribute('role', 'button');
-      item.setAttribute('tabindex', '0');
-      item.innerHTML = paletteIcon + '<span class="flex-1 min-w-0 truncate transition-opacity duration-300 opacity-100">配色方案</span>';
-      var anchor = null;
-      var kids = nav.children;
-      for (var i = 0; i < kids.length; i++) {
-        var txt = (kids[i].textContent || '').trim();
-        if (txt === '外观设置' || txt === 'Appearance' || txt === '外觀設定' || txt === '外観' || txt === '모양' || txt === 'Внешний вид' || txt === 'Зовнішній вигляд') {
-          anchor = kids[i];
-          break;
-        }
-      }
-      if (anchor && anchor.nextSibling) nav.insertBefore(item, anchor.nextSibling);
-      else if (anchor) nav.appendChild(item);
-      else nav.appendChild(item);
-      item.addEventListener('keydown', function (ev) {
-        if (ev.key === 'Enter' || ev.key === ' ') {
-          ev.preventDefault();
-          enterPalette(dialog);
-        }
-      });
-      if (dialog.getAttribute('data-fm-panel') === 'palette') item.classList.add('fm-nav-active');
-    }
-    if (nav && nav.getAttribute('data-fm-nav-bound') !== '1') {
-      nav.setAttribute('data-fm-nav-bound', '1');
-      nav.addEventListener(
-        'click',
-        function (ev) {
-          var paletteItem = ev.target && ev.target.closest ? ev.target.closest('[data-fm-nav="palette"]') : null;
-          if (paletteItem) {
-            ev.preventDefault();
-            ev.stopPropagation();
-            enterPalette(dialog);
-            return;
-          }
-          exitPalette(dialog);
-        },
-        true
-      );
-    }
-    if (dialog.getAttribute('data-fm-panel') !== 'palette') {
-      processAbout(dialog, content);
-    }
+    processAbout(dialog, content);
     updatePaletteUI();
   }
 
@@ -756,6 +711,10 @@
       var state = pinia && pinia.state && pinia.state.value;
       var settings = state && state.settings;
       var store = pinia && pinia._s && pinia._s.get ? pinia._s.get('settings') : null;
+      var themeStore = pinia && pinia._s && pinia._s.get ? pinia._s.get('theme') : null;
+      if (themeStore && themeStore.globalTint === true) {
+        themeStore.globalTint = false;
+      }
       if (settings) {
         if (settings.appearance && settings.appearance.layoutMode !== 'default') {
           settings.appearance.layoutMode = 'default';
