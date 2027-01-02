@@ -8,7 +8,7 @@
    ===================================================================== */
 
 :root {
-  --my-font: "Segoe UI Variable Display", "Segoe UI Variable Text", "Segoe UI", "Microsoft YaHei UI",
+  --my-font: "Anthropic Sans", "Segoe UI Variable Display", "Segoe UI Variable Text", "Segoe UI", "Microsoft YaHei UI",
     "Microsoft YaHei", "Noto Sans SC", "PingFang SC", sans-serif;
   --my-ease: cubic-bezier(0.2, 0, 0, 1);
   --my-ease-emph: cubic-bezier(0.2, 0.8, 0.2, 1);
